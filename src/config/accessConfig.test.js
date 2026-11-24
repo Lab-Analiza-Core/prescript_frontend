@@ -19,6 +19,13 @@ test("organizaciones exige administrador global", () => {
   assert.equal(canAccessRoute("admin", "organizaciones", { isGlobalAdmin: true }), true);
 });
 
+test("el canje de puntos es solo para asistentes", () => {
+  assert.equal(canAccessRoute("secretary", "canje"), true);
+  assert.equal(canAccessRoute("SECRETARY", "canje"), true);
+  assert.equal(canAccessRoute("doctor", "canje"), false);
+  assert.equal(canAccessRoute("admin", "canje", { isGlobalAdmin: true }), false);
+});
+
 test("las demas rutas de administrador respetan el alcance por pais", () => {
   assert.equal(canAccessRoute("admin", "usuarios", { isGlobalAdmin: false }), true);
   assert.equal(canAccessRoute("doctor", "usuarios", { isGlobalAdmin: true }), false);

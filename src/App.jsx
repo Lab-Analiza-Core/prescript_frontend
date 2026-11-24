@@ -62,6 +62,19 @@ const AppearanceAdmin = lazyNamed(
   "AppearanceAdmin",
 );
 const MyHistory = lazyNamed(() => import("./modules/patientPortal/pages/MyHistory"), "MyHistory");
+// Canje de puntos de asistentes (docs/fidelizacion.md en el backend).
+const LoyaltySection = lazyNamed(() => import("./modules/loyalty/components/LoyaltySection"), "LoyaltySection");
+const LoyaltyHome = lazyNamed(() => import("./modules/loyalty/pages/LoyaltyHome"), "LoyaltyHome");
+const RewardCatalog = lazyNamed(() => import("./modules/loyalty/pages/RewardCatalog"), "RewardCatalog");
+const RewardDetail = lazyNamed(() => import("./modules/loyalty/pages/RewardDetail"), "RewardDetail");
+const LoyaltyCart = lazyNamed(() => import("./modules/loyalty/pages/LoyaltyCart"), "LoyaltyCart");
+const MyRequests = lazyNamed(() => import("./modules/loyalty/pages/MyRequests"), "MyRequests");
+const RequestDetail = lazyNamed(() => import("./modules/loyalty/pages/RequestDetail"), "RequestDetail");
+const AccountStatement = lazyNamed(() => import("./modules/loyalty/pages/AccountStatement"), "AccountStatement");
+const PublicConfirmation = lazyNamed(
+  () => import("./modules/loyalty/pages/PublicConfirmation"),
+  "PublicConfirmation",
+);
 
 function App() {
   return (
@@ -76,6 +89,8 @@ function App() {
                 <Route path="/registro" element={<RegisterChoice />} />
                 <Route path="/registro/afiliado" element={<AffiliatedRegistration />} />
                 <Route path="/registro/externo" element={<ExternalRegistration />} />
+                {/* Enlace del correo de entrega: se responde sin iniciar sesion. */}
+                <Route path="/confirmar-entrega/:token" element={<PublicConfirmation />} />
                 <Route
                   path="/app"
                   element={
@@ -98,6 +113,15 @@ function App() {
                   <Route path="apariencia" element={<RoleRoute routeKey="apariencia"><AppearanceAdmin /></RoleRoute>} />
                   <Route path="mi-organizacion" element={<RoleRoute routeKey="mi-organizacion"><MyOrganization /></RoleRoute>} />
                   <Route path="mi-historial" element={<RoleRoute routeKey="mi-historial"><MyHistory /></RoleRoute>} />
+                  <Route path="canje" element={<RoleRoute routeKey="canje"><LoyaltySection /></RoleRoute>}>
+                    <Route index element={<LoyaltyHome />} />
+                    <Route path="catalogo" element={<RewardCatalog />} />
+                    <Route path="premio/:rewardId" element={<RewardDetail />} />
+                    <Route path="carrito" element={<LoyaltyCart />} />
+                    <Route path="solicitudes" element={<MyRequests />} />
+                    <Route path="solicitudes/:requestId" element={<RequestDetail />} />
+                    <Route path="estado-de-cuenta" element={<AccountStatement />} />
+                  </Route>
                 </Route>
                 <Route path="*" element={<Navigate to="/app" replace />} />
               </Routes>

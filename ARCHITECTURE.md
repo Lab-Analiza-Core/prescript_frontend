@@ -16,6 +16,14 @@ no debe agregar logica nueva a esas fachadas.
 Esta separacion mantiene la carga diferida por pagina y evita archivos barril
 globales que obliguen a incluir dominios no utilizados en el bundle.
 
+## Secciones con pestañas
+
+Cuando varias pantallas comparten datos (p. ej. el canje de puntos en `/app/canje`),
+una ruta padre los carga una vez y los pasa con `<Outlet context>`. La ruta se
+registra en `SECTION_ROOTS` de `src/shared/layouts/DashboardLayout.jsx`, para que
+cambiar de pestaña no vuelva a montar el marco ni repita sus pedidos. El acceso se
+declara una sola vez en `routeAccess` (`canje`) y lo heredan las subrutas.
+
 
 ## Apariencia
 
