@@ -1,24 +1,25 @@
-import { Stethoscope } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Stethoscope } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 import { getVisibleNavigation } from "../../config/accessConfig";
 import { useTheme } from "../context/useTheme";
 
-export function Sidebar({ isGlobalAdmin = false, onNavigate, role }) {
+// `isCompact`: solo íconos (escritorio). El nombre de cada opción queda en el title y en aria-label.
+export function Sidebar({ isCompact = false, isGlobalAdmin = false, onNavigate, onToggleCompact, role }) {
   const items = getVisibleNavigation(role, { isGlobalAdmin });
   const { logo } = useTheme();
 
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        {logo ? (
+        {logo && !isCompact ? (
           <img className="sidebar-logo" src={logo} alt="Prescript" />
         ) : (
           <>
             <div className="brand-symbol">
               <Stethoscope size={20} aria-hidden="true" />
             </div>
-            <div>
+            <div className="sidebar-brand-text">
               <strong>Prescript</strong>
               <span>Bitacora clinica</span>
             </div>
@@ -30,7 +31,14 @@ export function Sidebar({ isGlobalAdmin = false, onNavigate, role }) {
         {items.map((item) => {
           const Icon = item.icon;
           return (
-            <NavLink key={item.path} className="side-link" onClick={onNavigate} to={item.path}>
+            <NavLink
+              aria-label={isCompact ? item.label : undefined}
+              className="side-link"
+              key={item.path}
+              onClick={onNavigate}
+              title={isCompact ? item.label : undefined}
+              to={item.path}
+            >
               <span className="side-icon">
                 <Icon size={22} aria-hidden="true" />
               </span>
@@ -39,6 +47,22 @@ export function Sidebar({ isGlobalAdmin = false, onNavigate, role }) {
           );
         })}
       </nav>
+
+      {onToggleCompact ? (
+        <button
+          aria-label={isCompact ? "Expandir menú" : "Contraer menú"}
+          aria-pressed={isCompact}
+          className="side-link sidebar-collapse"
+          onClick={onToggleCompact}
+          title={isCompact ? "Expandir menú" : "Contraer menú"}
+          type="button"
+        >
+          <span className="side-icon">
+            {isCompact ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
+          </span>
+          <span>Contraer menú</span>
+        </button>
+      ) : null}
     </aside>
   );
 }
