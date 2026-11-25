@@ -8,11 +8,12 @@ import { useToast } from "../../../shared/context/useToast";
 import { useApiResource } from "../../../shared/hooks/useApiResource";
 import { getApiErrorMessage } from "../../../shared/utils/apiErrors";
 
-// La asistente elige su región (la coordinadora también puede cambiarla desde Interactive Core).
-export function RegionModal({ current, onClose, onSaved, suggested }) {
+// La asistente elige su región una sola vez, cuando todavía no tiene. Después solo la cambia su coordinadora
+// desde Interactive Core.
+export function RegionModal({ onClose, onSaved, suggested }) {
   const { showToast } = useToast();
   const regions = useApiResource(listRegions, "regions");
-  const [regionId, setRegionId] = useState(String(current?.id || suggested?.id || ""));
+  const [regionId, setRegionId] = useState(String(suggested?.id || ""));
   const [isSaving, setIsSaving] = useState(false);
 
   const save = async () => {
@@ -33,7 +34,7 @@ export function RegionModal({ current, onClose, onSaved, suggested }) {
       actions={
         <>
           <button className="secondary-action compact" onClick={onClose} type="button">
-            {current ? "Cancelar" : "Más tarde"}
+            Más tarde
           </button>
           <button className="primary-action compact" disabled={!regionId || isSaving} onClick={save} type="button">
             {isSaving ? "Guardando" : "Guardar"}
@@ -43,11 +44,12 @@ export function RegionModal({ current, onClose, onSaved, suggested }) {
       eyebrow="Tu región"
       icon={MapPin}
       onClose={onClose}
-      title={current ? "Cambiar región" : "¿En qué región trabajas?"}
+      title="¿En qué región trabajas?"
     >
       <p>
-        Con tu región, Fidelización sabe quién atiende tus solicitudes.
-        {suggested && !current ? ` Por tus consultorios te sugerimos ${suggested.name}.` : ""}
+        Con tu región, Fidelización sabe quién atiende tus solicitudes. Después de guardarla, solo tu coordinadora
+        puede cambiarla.
+        {suggested ? ` Por tus consultorios te sugerimos ${suggested.name}.` : ""}
       </p>
       {regions.error ? <p className="form-error">No se pudieron cargar las regiones.</p> : null}
       <label>

@@ -82,7 +82,7 @@ export function LoyaltySection() {
     }
   };
 
-  const showRegion = regionPrompt === "open" || (regionPrompt === "auto" && !data.region);
+  const showRegion = !data.region && regionPrompt !== "closed";
   const blockedMessage = BLOCKED_MESSAGES[data.blocked_reason] || "";
   const readAt = data.last_synced_at ? formatDate(data.last_synced_at, locale, true) : "";
 
@@ -91,10 +91,18 @@ export function LoyaltySection() {
       <PageHeader
         actions={
           <>
-            <button className="secondary-action compact" onClick={() => setRegionPrompt("open")} type="button">
-              <MapPin size={17} aria-hidden="true" />
-              {data.region?.name || "Elegir región"}
-            </button>
+            {/* La asistente elige su región solo la primera vez; después la cambia su coordinadora. */}
+            {data.region ? (
+              <span className="secondary-action compact loyalty-region" title="Tu región la cambia tu coordinadora">
+                <MapPin size={17} aria-hidden="true" />
+                {data.region.name}
+              </span>
+            ) : (
+              <button className="secondary-action compact" onClick={() => setRegionPrompt("open")} type="button">
+                <MapPin size={17} aria-hidden="true" />
+                Elegir región
+              </button>
+            )}
             {data.source_mode === "excel" ? null : (
               <button
                 className="primary-action compact"
@@ -137,7 +145,6 @@ export function LoyaltySection() {
 
       {showRegion ? (
         <RegionModal
-          current={data.region}
           onClose={closeRegion}
           onSaved={() => {
             setRegionPrompt("closed");

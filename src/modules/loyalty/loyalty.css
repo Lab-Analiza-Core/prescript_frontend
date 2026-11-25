@@ -726,3 +726,8 @@
     padding: 16px;
   }
 }
+
+/* Región ya elegida: se muestra, pero solo la cambia la coordinadora. */
+.loyalty-region {
+  cursor: default;
+}
