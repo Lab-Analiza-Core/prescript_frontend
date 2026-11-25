@@ -1,7 +1,7 @@
 import api from "../../../api/axios";
 
-// Todas las rutas pasan por el backend de Prescript (/api/v1/loyalty), que agrega la asistente y la llave
-// de Interactive Core. El navegador nunca manda el id de la asistente.
+// Todas las rutas pasan por el backend de Prescript (/api/v1/loyalty), que agrega la secretaria y la llave
+// de Interactive Core. El navegador nunca manda el id de la secretaria.
 const BASE = "/loyalty";
 
 // Solo viajan los filtros con valor.

@@ -81,7 +81,7 @@ export function DashboardLayout() {
 
       <ProfileModal isOpen={isProfileOpen} onClose={() => setIsProfileOpen(false)} user={user} />
 
-      {/* Entregas del canje de puntos que la asistente todavia no confirma. */}
+      {/* Entregas del canje de puntos que la secretaria todavia no confirma. */}
       {user?.role === "secretary" ? (
         <Suspense fallback={null}>
           <PendingConfirmationModal />

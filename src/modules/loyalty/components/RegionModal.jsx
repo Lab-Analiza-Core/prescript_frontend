@@ -8,7 +8,7 @@ import { useToast } from "../../../shared/context/useToast";
 import { useApiResource } from "../../../shared/hooks/useApiResource";
 import { getApiErrorMessage } from "../../../shared/utils/apiErrors";
 
-// La asistente elige su región una sola vez, cuando todavía no tiene. Después solo la cambia su coordinadora
+// La secretaria elige su región una sola vez, cuando todavía no tiene. Después solo la cambia su coordinadora
 // desde Interactive Core.
 export function RegionModal({ onClose, onSaved, suggested }) {
   const { showToast } = useToast();

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { cartLineKey, maxQuantity, rewardPrice } from "../loyaltyUtils";
 
-// El carrito vive en el navegador de la asistente hasta que confirma. Si el almacenamiento no está
+// El carrito vive en el navegador de la secretaria hasta que confirma. Si el almacenamiento no está
 // disponible (navegación privada), funciona igual pero se pierde al recargar.
 const readCart = (storageKey) => {
   try {

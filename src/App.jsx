@@ -62,7 +62,7 @@ const AppearanceAdmin = lazyNamed(
   "AppearanceAdmin",
 );
 const MyHistory = lazyNamed(() => import("./modules/patientPortal/pages/MyHistory"), "MyHistory");
-// Canje de puntos de asistentes (docs/fidelizacion.md en el backend).
+// Canje de puntos de secretarias (docs/fidelizacion.md en el backend).
 const LoyaltySection = lazyNamed(() => import("./modules/loyalty/components/LoyaltySection"), "LoyaltySection");
 const LoyaltyHome = lazyNamed(() => import("./modules/loyalty/pages/LoyaltyHome"), "LoyaltyHome");
 const RewardCatalog = lazyNamed(() => import("./modules/loyalty/pages/RewardCatalog"), "RewardCatalog");

@@ -36,7 +36,7 @@ const readRegionLater = () => {
 
 const unavailableMessage = (error) =>
   error?.response?.status === 403
-    ? "Tu usuario no participa en el canje de puntos. Solo las asistentes registradas en Interactive Core acumulan puntos."
+    ? "Tu usuario no participa en el canje de puntos. Solo las secretarias registradas en Interactive Core acumulan puntos."
     : getApiErrorMessage(error, "El canje de puntos no está disponible en este momento.");
 
 // Marco de la sección: lee el resumen una vez y lo comparte con cada pantalla por el contexto del Outlet.
@@ -91,7 +91,7 @@ export function LoyaltySection() {
       <PageHeader
         actions={
           <>
-            {/* La asistente elige su región solo la primera vez; después la cambia su coordinadora. */}
+            {/* La secretaria elige su región solo la primera vez; después la cambia su coordinadora. */}
             {data.region ? (
               <span className="secondary-action compact loyalty-region" title="Tu región la cambia tu coordinadora">
                 <MapPin size={17} aria-hidden="true" />
