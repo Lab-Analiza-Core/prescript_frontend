@@ -100,11 +100,8 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--line-strong) 22%, transparent) 1px, transparent 1px),
-    linear-gradient(180deg, color-mix(in srgb, var(--line-strong) 18%, transparent) 1px, transparent 1px),
     radial-gradient(circle at top left, color-mix(in srgb, var(--primary) 12%, transparent), transparent 30%),
     var(--bg);
-  background-size: 38px 38px, 38px 38px, auto;
 }
 
 button,
@@ -149,12 +146,9 @@ a {
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   padding: clamp(14px, 5vw, 24px);
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--line-strong) 24%, transparent) 1px, transparent 1px),
-    linear-gradient(180deg, color-mix(in srgb, var(--line-strong) 16%, transparent) 1px, transparent 1px),
     radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--copper) 15%, transparent), transparent 22%),
     radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 26%),
     var(--bg);
-  background-size: 42px 42px, 42px 42px, auto, auto;
 }
 
 .auth-screen::before {
@@ -198,10 +192,7 @@ a {
   content: "";
   @apply pointer-events-none absolute h-[56%] rotate-[-8deg];
   inset: auto -10% -18% 14%;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--sidebar-text) 20%, transparent) 1px, transparent 1px),
-    linear-gradient(180deg, color-mix(in srgb, var(--sidebar-text) 14%, transparent) 1px, transparent 1px);
-  background-size: 34px 34px;
+  background: none;
 }
 
 .auth-ledger {
@@ -259,7 +250,6 @@ a {
   width: min(420px, 100%);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.74), transparent 52%),
-    repeating-linear-gradient(0deg, transparent 0 35px, color-mix(in srgb, var(--line) 38%, transparent) 36px),
     var(--surface);
   padding: clamp(20px, 6vw, 32px);
 }
@@ -565,11 +555,7 @@ textarea:focus {
 
 .app-shell {
   @apply grid min-h-screen grid-cols-[304px_1fr];
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--line-strong) 20%, transparent) 1px, transparent 1px),
-    linear-gradient(180deg, color-mix(in srgb, var(--line-strong) 14%, transparent) 1px, transparent 1px),
-    var(--bg);
-  background-size: 40px 40px;
+  background: var(--bg);
 }
 
 .sidebar-layer {
@@ -1480,9 +1466,7 @@ textarea:focus {
 
 .preclinic-modal-form {
   @apply min-h-0 overflow-auto p-5;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 35px, color-mix(in srgb, var(--line) 30%, transparent) 36px),
-    var(--surface);
+  background: var(--surface);
 }
 
 .preclinic-patient {
