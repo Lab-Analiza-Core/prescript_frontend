@@ -1,7 +1,7 @@
-import { Minus, Plus, X } from "lucide-react";
+import { Check, Minus, Plus, X } from "lucide-react";
 import { createPortal } from "react-dom";
 
-import { formatPoints, getStatus, rewardPrice } from "../loyaltyUtils";
+import { formatPoints, getStatus, rewardPrice, toNumber } from "../loyaltyUtils";
 
 // Piezas pequeñas que comparten todas las pantallas del canje.
 
@@ -57,5 +57,87 @@ export function LoyaltyDialog({ actions = null, children, eyebrow, icon: Icon, o
       </section>
     </div>,
     document.body,
+  );
+}
+
+// Barra de avance hacia un premio: cuánto de su precio cubren los puntos disponibles.
+export function PointsProgress({ compact = false, locale, price, projected }) {
+  const total = toNumber(price);
+  if (!total) return null;
+  const have = Math.max(0, toNumber(projected));
+  const percent = Math.min(100, Math.round((have / total) * 100));
+  const missing = Math.max(0, total - have);
+  const reached = missing === 0;
+
+  return (
+    <span className={`loyalty-progress${reached ? " is-reached" : ""}${compact ? " is-compact" : ""}`}>
+      <span
+        aria-label={reached ? "Te alcanza" : `Tienes el ${percent}% de los puntos`}
+        aria-valuemax={100}
+        aria-valuemin={0}
+        aria-valuenow={percent}
+        className="loyalty-progress-track"
+        role="progressbar"
+      >
+        <span className="loyalty-progress-fill" style={{ width: `${percent}%` }} />
+      </span>
+      <span className="loyalty-progress-label">
+        {reached ? "Te alcanza" : `Te faltan ${formatPoints(missing, locale)} pts`}
+        {compact || reached ? null : <small> · tienes el {percent}%</small>}
+      </span>
+    </span>
+  );
+}
+
+// Etapas de una solicitud, en el orden en que avanza. Cancelada o con incidencia se muestran aparte.
+const STEPS = [
+  { key: "requested", label: "Solicitada", statuses: ["pending_approval", "requested"] },
+  { key: "prepared", label: "Preparada", statuses: ["prepared"] },
+  { key: "assigned", label: "En camino", statuses: ["assigned"] },
+  { key: "delivered", label: "Entregada", statuses: ["delivered", "incident"] },
+  { key: "closed", label: "Cerrada", statuses: ["closed"] },
+];
+
+export function RequestProgress({ status }) {
+  if (status === "cancelled") {
+    return <p className="loyalty-progress-note tone-danger">Esta solicitud fue cancelada; sus puntos volvieron a estar disponibles.</p>;
+  }
+  const current = Math.max(0, STEPS.findIndex((step) => step.statuses.includes(status)));
+  const firstLabel = status === "pending_approval" ? "Por aprobar" : STEPS[0].label;
+
+  return (
+    <div className="loyalty-steps-wrap">
+      <ol className="loyalty-steps" aria-label="Avance de la solicitud">
+        {STEPS.map((step, index) => {
+          const state = index < current ? "done" : index === current ? "current" : "todo";
+          return (
+            <li aria-current={state === "current" ? "step" : undefined} className={`is-${state}`} key={step.key}>
+              <span className="loyalty-step-dot">{state === "done" ? <Check size={14} aria-hidden="true" /> : index + 1}</span>
+              <span className="loyalty-step-label">{index === 0 ? firstLabel : step.label}</span>
+            </li>
+          );
+        })}
+      </ol>
+      {status === "incident" ? <p className="loyalty-progress-note tone-warning">La entrega tiene una incidencia; Fidelización la está revisando.</p> : null}
+    </div>
+  );
+}
+
+// Valores de un atributo (talla, color...) como botones: se ve todo de un vistazo y se elige con un toque.
+export function AttributePicker({ attribute, onChange, value }) {
+  return (
+    <fieldset className="loyalty-attribute">
+      <legend>
+        {attribute.name}
+        {value ? <span>: {value}</span> : <small> · elige una opción</small>}
+      </legend>
+      <div>
+        {attribute.values.map((option) => (
+          <button aria-pressed={value === option} className={value === option ? "active" : ""} key={option} onClick={() => onChange(option)} type="button">
+            {option}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }

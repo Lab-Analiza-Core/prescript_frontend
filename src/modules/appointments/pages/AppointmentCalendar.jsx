@@ -1,12 +1,16 @@
 import {
+  CalendarCheck,
   CalendarClock,
   CalendarPlus,
+  CalendarX,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  Clock,
 } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 
+import { MetricCard } from "../../../shared/components/MetricCard";
 import { PagedList } from "../../../shared/components/PagedList";
 import { PageHeader } from "../../../shared/components/PageHeader";
 import { useAuth } from "../../../shared/context/useAuth";
@@ -83,26 +87,21 @@ export function AppointmentCalendar() {
       </PageHeader>
 
       <div className="metric-grid appointment-metrics">
-        <div className="metric-card">
-          <span>Citas del dia</span>
-          <strong>{metrics.total}</strong>
-          <small>{parseDateKey(selectedDate).toLocaleDateString(locale)}</small>
-        </div>
-        <div className="metric-card">
-          <span>Por atender</span>
-          <strong>{metrics.active}</strong>
-          <small>Horario vigente</small>
-        </div>
-        <div className="metric-card">
-          <span>Pendientes de cierre</span>
-          <strong>{metrics.pending}</strong>
-          <small>Requieren una decisión</small>
-        </div>
-        <div className="metric-card">
-          <span>Canceladas</span>
-          <strong>{metrics.cancelled}</strong>
-          <small>Horario liberado</small>
-        </div>
+        <MetricCard
+          icon={CalendarCheck}
+          label="Citas del dia"
+          value={metrics.total}
+          hint={parseDateKey(selectedDate).toLocaleDateString(locale)}
+        />
+        <MetricCard icon={Clock} tone="accent" label="Por atender" value={metrics.active} hint="Horario vigente" />
+        <MetricCard
+          icon={CircleAlert}
+          tone="warning"
+          label="Pendientes de cierre"
+          value={metrics.pending}
+          hint="Requieren una decisión"
+        />
+        <MetricCard icon={CalendarX} tone="danger" label="Canceladas" value={metrics.cancelled} hint="Horario liberado" />
       </div>
 
       {errorMessage ? <p className="form-error">{errorMessage}</p> : null}

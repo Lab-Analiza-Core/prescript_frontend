@@ -3,7 +3,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 
-import { StatusBadge } from "../components/LoyaltyParts";
+import { RequestProgress, StatusBadge } from "../components/LoyaltyParts";
 import { ReceiptForm } from "../components/ReceiptForm";
 import { RECEIPT_OPTIONS, describeAttributes, formatDate, formatPoints, getStatus } from "../loyaltyUtils";
 import { cancelRequest, confirmReceipt, getRequest } from "../services/loyaltyService";
@@ -64,6 +64,8 @@ export function RequestDetail() {
           </div>
           <StatusBadge status={data.status} />
         </header>
+
+        <RequestProgress status={data.status} />
 
         <dl className="loyalty-facts">
           <div>

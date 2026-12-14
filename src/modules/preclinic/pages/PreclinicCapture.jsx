@@ -1,5 +1,6 @@
-import { CalendarClock, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarCheck, CalendarClock, ChevronLeft, ChevronRight, HeartPulse, Users } from "lucide-react";
 
+import { MetricCard } from "../../../shared/components/MetricCard";
 import { PagedList } from "../../../shared/components/PagedList";
 import { PageHeader } from "../../../shared/components/PageHeader";
 import {
@@ -54,21 +55,26 @@ export function PreclinicCapture() {
       </PageHeader>
 
       <div className="metric-grid preclinic-metrics">
-        <div className="metric-card">
-          <span>Citas de la fecha</span>
-          <strong>{appointments.length}</strong>
-          <small>{parseDateKey(selectedDate).toLocaleDateString(locale)}</small>
-        </div>
-        <div className="metric-card">
-          <span>Pacientes registrados</span>
-          <strong>{patients.length}</strong>
-          <small>Disponibles para captura</small>
-        </div>
-        <div className="metric-card">
-          <span>Capturas guardadas</span>
-          <strong>{completedCount}</strong>
-          <small>{totalRecords ? `${completedCount} de ${totalRecords}` : "Sin registros"}</small>
-        </div>
+        <MetricCard
+          icon={CalendarCheck}
+          label="Citas de la fecha"
+          value={appointments.length}
+          hint={parseDateKey(selectedDate).toLocaleDateString(locale)}
+        />
+        <MetricCard
+          icon={Users}
+          tone="accent"
+          label="Pacientes registrados"
+          value={patients.length}
+          hint="Disponibles para captura"
+        />
+        <MetricCard
+          icon={HeartPulse}
+          tone="copper"
+          label="Capturas guardadas"
+          value={completedCount}
+          hint={totalRecords ? `${completedCount} de ${totalRecords}` : "Sin registros"}
+        />
       </div>
 
       {errorMessage ? <p className="form-error">{errorMessage}</p> : null}

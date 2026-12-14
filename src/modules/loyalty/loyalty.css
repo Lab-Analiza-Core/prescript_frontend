@@ -16,18 +16,6 @@
   background: color-mix(in srgb, var(--primary) 7%, var(--surface));
 }
 
-/* Pestañas de la sección: en el teléfono se desplazan en vez de partirse */
-.loyalty-tabs {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-
-.loyalty-tabs .admin-tab {
-  text-decoration: none;
-  white-space: nowrap;
-}
-
 /* Filtros */
 .loyalty-filters {
   display: flex;
@@ -62,17 +50,19 @@
   display: grid;
   grid-template-rows: auto 1fr;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-prescript, 8px);
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: var(--radius-card, 6px);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
   color: inherit;
   text-decoration: none;
-  transition: border-color 150ms ease, transform 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 
 .loyalty-reward:hover,
 .loyalty-reward:focus-visible {
-  border-color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+  box-shadow: var(--card-shadow-hover);
   transform: translateY(-2px);
 }
 
@@ -101,19 +91,21 @@
   display: grid;
   align-content: start;
   gap: 4px;
-  padding: 12px 14px 14px;
+  padding: 14px 16px 16px;
 }
 
 .loyalty-reward-body small {
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--copper);
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .loyalty-reward-body strong {
   color: var(--ink);
-  font-size: 15px;
+  font-family: var(--display-font);
+  font-size: 17px;
   line-height: 1.25;
 }
 
@@ -166,12 +158,20 @@
   gap: 12px;
 }
 
+/* Títulos de sección con la serif y un filete, como las secciones de una revista. */
 .loyalty-carousel-header h2,
 .loyalty-categories h2,
 .loyalty-panel h2 {
   margin: 0;
   color: var(--ink);
-  font-size: 18px;
+  font-family: var(--display-font);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.loyalty-carousel-header {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
 }
 
 .loyalty-carousel-controls {
@@ -696,10 +696,6 @@
 }
 
 @media (max-width: 720px) {
-  .loyalty-points {
-    grid-template-columns: 1fr;
-  }
-
   .loyalty-carousel-controls,
   .loyalty-request-row.table-head,
   .loyalty-movement-row.table-head {
@@ -730,4 +726,1755 @@
 /* Región ya elegida: se muestra, pero solo la cambia la coordinadora. */
 .loyalty-region {
   cursor: default;
+}
+
+/* ── Estilo revista médica ──────────────────────────────────────────────────────────
+   Filetes en lugar de sombras, títulos y cifras en la serif del tema (--display-font),
+   rótulos en versalitas y pies en cursiva. Solo variables del tema. */
+
+.loyalty-points-main {
+  border-top-color: var(--primary);
+}
+
+/* Fondo de imagen ausente: papel liso (sin trama, que molestaba a la vista). */
+.loyalty-reward-media,
+.loyalty-gallery-main,
+.loyalty-cart-thumb {
+  background: color-mix(in srgb, var(--paper) 55%, var(--surface));
+  color: color-mix(in srgb, var(--primary) 55%, var(--muted));
+}
+
+.loyalty-reward-media {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.loyalty-gallery-main,
+.loyalty-cart-thumb,
+.loyalty-gallery-thumbs button,
+.loyalty-banner {
+  border-radius: var(--radius, 6px);
+}
+
+.loyalty-tag {
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.loyalty-price strong,
+.loyalty-cart-summary dd,
+.loyalty-facts dd,
+.loyalty-amount {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.loyalty-price strong {
+  font-family: var(--display-font);
+  font-size: 20px;
+}
+
+.loyalty-reward-note {
+  font-weight: 700;
+}
+
+/* Categorías como palabras clave de un artículo. */
+.loyalty-chip {
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.loyalty-status {
+  letter-spacing: 0.02em;
+}
+
+.loyalty-banner span {
+  font-family: var(--display-font);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Ficha del premio: título de artículo y entradilla. */
+.loyalty-reward-detail {
+  gap: 32px;
+  padding: 28px;
+}
+
+.loyalty-reward-info h2 {
+  font-family: var(--display-font);
+  font-size: clamp(26px, 3.2vw, 34px);
+  line-height: 1.12;
+}
+
+.loyalty-reward-info p {
+  color: color-mix(in srgb, var(--ink) 78%, var(--muted));
+  font-family: var(--display-font);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.loyalty-reward-info .loyalty-price {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.loyalty-hint {
+  font-family: var(--display-font);
+  font-style: italic;
+}
+
+/* Carrito: el resumen se lee como un recibo, con líneas punteadas entre concepto y valor. */
+.loyalty-cart-copy strong {
+  font-family: var(--display-font);
+  font-size: 16px;
+}
+
+.loyalty-cart-summary dl div {
+  align-items: baseline;
+  padding-bottom: 8px;
+  border-bottom: 1px dotted var(--line-strong);
+}
+
+.loyalty-cart-summary dl div:last-child {
+  padding-top: 4px;
+  border-bottom: 0;
+  border-top: 2px solid var(--rule, var(--ink));
+}
+
+.loyalty-cart-summary dl div:last-child dd {
+  font-family: var(--display-font);
+  font-size: 20px;
+}
+
+.loyalty-cart-summary dt,
+.loyalty-facts dt {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Detalle de la solicitud */
+.loyalty-request,
+.loyalty-panel {
+  gap: 20px;
+  padding: 24px;
+}
+
+.loyalty-request-header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.loyalty-request-header h2 {
+  font-family: var(--display-font);
+  font-size: 28px;
+}
+
+.loyalty-request-row strong {
+  font-family: var(--display-font);
+  font-size: 16px;
+}
+
+.loyalty-items li strong {
+  font-family: var(--display-font);
+}
+
+.loyalty-timeline {
+  border-left-color: color-mix(in srgb, var(--primary) 30%, var(--line));
+}
+
+.loyalty-timeline li::before {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+.loyalty-timeline span {
+  font-family: var(--display-font);
+  font-style: italic;
+}
+
+.loyalty-amount {
+  font-weight: 800;
+}
+
+/* Filtros: fechas y listas con la misma altura que el buscador. */
+.loyalty-filters input:not([type="checkbox"]),
+.loyalty-filters select {
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+/* ── Tablet y teléfono ─────────────────────────────────────────────────────────────
+   index.css deja .catalog-grid en una columna desde 980 px; el catálogo de premios
+   mantiene varias columnas para no mostrar una imagen enorme por fila. */
+@media (max-width: 980px) {
+  .loyalty-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+
+  .loyalty-reward-detail {
+    gap: 22px;
+    padding: 22px;
+  }
+
+  .loyalty-gallery-main {
+    max-height: 420px;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 720px) {
+  .loyalty-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .loyalty-reward-body {
+    padding: 10px 12px 12px;
+  }
+
+  .loyalty-reward-body strong {
+    font-size: 15px;
+  }
+
+  .loyalty-price strong {
+    font-size: 18px;
+  }
+
+  /* Puntos en una franja de tres columnas: en el teléfono no deben tapar el catálogo.
+     El pie y el ícono se ocultan; la etiqueta basta para entender la cifra. */
+  .loyalty-points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .loyalty-points .metric-card {
+    gap: 2px;
+    padding: 12px 10px;
+  }
+
+  .loyalty-points .metric-card > span:not(.metric-icon) {
+    padding-right: 0;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+  }
+
+  .loyalty-points .metric-card strong {
+    font-size: 22px;
+  }
+
+  .loyalty-points .metric-card small,
+  .loyalty-points .metric-icon {
+    display: none;
+  }
+
+  /* Cada fila se lee como una ficha: lo principal arriba, el valor a la derecha, el resto debajo. */
+  .loyalty-movement-row,
+  .loyalty-request-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .loyalty-movement-row > :nth-child(1) {
+    grid-area: 2 / 1;
+  }
+
+  .loyalty-movement-row > :nth-child(2) {
+    grid-area: 1 / 1;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .loyalty-movement-row > :nth-child(3) {
+    grid-area: 3 / 1;
+  }
+
+  .loyalty-movement-row > :nth-child(4) {
+    grid-area: 1 / 2 / span 3;
+    align-self: center;
+    font-size: 17px;
+  }
+
+  .loyalty-movement-row > :nth-child(1),
+  .loyalty-movement-row > :nth-child(3),
+  .loyalty-request-row > span {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .loyalty-request-row > :nth-child(1) {
+    grid-area: 1 / 1;
+  }
+
+  .loyalty-request-row > :nth-child(2) {
+    grid-area: 2 / 1;
+  }
+
+  .loyalty-request-row > :nth-child(3) {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .loyalty-request-row > :nth-child(4) {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+
+  .loyalty-reward-info h2 {
+    font-size: 26px;
+  }
+
+  .loyalty-reward-info p {
+    font-size: 16px;
+  }
+
+  .loyalty-buy > .primary-action {
+    flex: 1 1 180px;
+  }
+
+  .loyalty-request-header h2 {
+    font-size: 24px;
+  }
+
+  /* Desde y Hasta quedan lado a lado; lo que no cabe baja a su propia fila. */
+  .loyalty-filters > * {
+    flex: 1 1 140px;
+  }
+
+  .loyalty-filters > .toolbar {
+    flex-basis: 100%;
+  }
+}
+
+/* El selector Tarjetas/Lista va a la derecha de los filtros. */
+.loyalty-filters > .view-toggle {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* ── Canje interactivo ───────────────────────────────────────────────────────────── */
+
+/* Barra de avance hacia un premio */
+.loyalty-progress {
+  display: grid;
+  gap: 5px;
+}
+
+.loyalty-progress-track {
+  display: block;
+  overflow: hidden;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.loyalty-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--copper), color-mix(in srgb, var(--copper) 60%, var(--primary)));
+  transition: width 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.loyalty-progress.is-reached .loyalty-progress-fill {
+  background: var(--success);
+}
+
+.loyalty-progress-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.loyalty-progress.is-reached .loyalty-progress-label {
+  color: var(--success);
+}
+
+.loyalty-progress-label small {
+  font-weight: 600;
+}
+
+.loyalty-progress.is-compact .loyalty-progress-track {
+  height: 4px;
+}
+
+/* Tarjeta de premio: al pasar el cursor aparece "Ver premio" sobre la imagen */
+.loyalty-reward-media {
+  overflow: hidden;
+}
+
+.loyalty-reward-media img,
+.loyalty-reward-media > svg {
+  transition: transform 300ms ease;
+}
+
+.loyalty-reward:hover .loyalty-reward-media img,
+.loyalty-reward:hover .loyalty-reward-media > svg {
+  transform: scale(1.06);
+}
+
+.loyalty-reward-cta {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: var(--primary-dark);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.loyalty-reward:hover .loyalty-reward-cta,
+.loyalty-reward:focus-visible .loyalty-reward-cta {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.loyalty-reward.is-sold-out .loyalty-reward-media {
+  filter: grayscale(0.8);
+  opacity: 0.75;
+}
+
+.loyalty-reward-media .loyalty-tag.is-muted {
+  right: 10px;
+  left: auto;
+  background: var(--muted);
+}
+
+.loyalty-reward-body .loyalty-progress {
+  margin-top: 4px;
+}
+
+/* Catálogo: interruptor "me alcanza", categorías y conteo */
+.loyalty-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 6px);
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 700;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.loyalty-switch:hover {
+  color: var(--primary-dark);
+}
+
+.loyalty-switch-track {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: background 150ms ease;
+}
+
+.loyalty-switch-track span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform 180ms ease;
+}
+
+.loyalty-switch.active {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  color: var(--primary-dark);
+}
+
+.loyalty-switch.active .loyalty-switch-track {
+  background: var(--primary);
+}
+
+.loyalty-switch.active .loyalty-switch-track span {
+  transform: translateX(14px);
+}
+
+.loyalty-category-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.loyalty-category-bar .loyalty-chip {
+  flex: 0 0 auto;
+}
+
+.loyalty-chip.active {
+  border-color: var(--primary-dark);
+  background: var(--primary-dark);
+  color: var(--surface);
+}
+
+.loyalty-results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.loyalty-results strong {
+  color: var(--ink);
+  font-family: var(--display-font);
+  font-size: 18px;
+}
+
+.loyalty-results .link-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.loyalty-grid > * {
+  animation: loyalty-rise 260ms ease both;
+}
+
+.loyalty-grid > :nth-child(2) { animation-delay: 30ms; }
+.loyalty-grid > :nth-child(3) { animation-delay: 60ms; }
+.loyalty-grid > :nth-child(4) { animation-delay: 90ms; }
+.loyalty-grid > :nth-child(5) { animation-delay: 120ms; }
+.loyalty-grid > :nth-child(n + 6) { animation-delay: 150ms; }
+
+.loyalty-grid.is-refreshing {
+  opacity: 0.55;
+  transition: opacity 150ms ease;
+}
+
+@keyframes loyalty-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Ficha del premio: atributos como botones y caja de compra */
+.loyalty-attribute {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.loyalty-attribute legend {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.loyalty-attribute legend span {
+  color: var(--ink);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.loyalty-attribute legend small {
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.loyalty-attribute > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.loyalty-attribute button {
+  min-width: 48px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 6px);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.loyalty-attribute button:hover {
+  border-color: var(--primary);
+}
+
+.loyalty-attribute button.active {
+  border-color: var(--primary-dark);
+  background: var(--primary-dark);
+  color: var(--surface);
+}
+
+.loyalty-buy-box {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 6px);
+  background: color-mix(in srgb, var(--paper) 40%, var(--surface));
+}
+
+.loyalty-buy-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.loyalty-buy-total span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.loyalty-buy-total strong {
+  color: var(--primary-dark);
+  font-family: var(--display-font);
+  font-size: 26px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Carrito: pasos y uso del saldo */
+.loyalty-cart-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loyalty-cart-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.loyalty-cart-steps li > span {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-family: var(--display-font);
+  font-size: 13px;
+}
+
+.loyalty-cart-steps li.is-current {
+  color: var(--primary-dark);
+}
+
+.loyalty-cart-steps li.is-current > span {
+  border-color: var(--primary-dark);
+  background: var(--primary-dark);
+  color: var(--surface);
+}
+
+.loyalty-cart-steps li.is-done > span {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, var(--surface));
+  color: var(--success);
+}
+
+.loyalty-budget {
+  display: grid;
+  gap: 7px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.loyalty-budget-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.loyalty-budget-head strong {
+  color: var(--primary-dark);
+  font-family: var(--display-font);
+  font-size: 20px;
+}
+
+.loyalty-budget .loyalty-progress-track {
+  height: 8px;
+}
+
+.loyalty-budget .loyalty-progress-fill {
+  background: var(--primary);
+}
+
+.loyalty-budget small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.loyalty-budget.is-over .loyalty-progress-fill {
+  background: var(--danger);
+}
+
+.loyalty-budget.is-over .loyalty-budget-head strong,
+.loyalty-budget.is-over small {
+  color: var(--danger);
+}
+
+.loyalty-cart-line {
+  animation: loyalty-rise 220ms ease both;
+}
+
+/* Carrito vacío */
+.loyalty-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 44px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card, 6px);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  text-align: center;
+}
+
+.loyalty-empty-icon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  color: var(--primary);
+}
+
+.loyalty-empty h2 {
+  margin: 4px 0 0;
+  font-family: var(--display-font);
+  font-size: 22px;
+}
+
+.loyalty-empty p {
+  max-width: 380px;
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+
+/* Avance de la solicitud */
+.loyalty-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loyalty-steps li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+/* Tramo que une cada etapa con la anterior */
+.loyalty-steps li + li::before {
+  position: absolute;
+  top: 14px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+  content: "";
+}
+
+.loyalty-steps li.is-done + li::before,
+.loyalty-steps li.is-done::before {
+  background: var(--primary);
+}
+
+.loyalty-step-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--display-font);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.loyalty-steps li.is-done .loyalty-step-dot {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.loyalty-steps li.is-current .loyalty-step-dot {
+  border-color: var(--primary-dark);
+  color: var(--primary-dark);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
+  animation: loyalty-pulse 1.8s ease-in-out infinite;
+}
+
+.loyalty-step-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.loyalty-steps li.is-current .loyalty-step-label {
+  color: var(--primary-dark);
+  font-weight: 800;
+}
+
+.loyalty-steps-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.loyalty-progress-note {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--tone, var(--muted));
+  border-radius: var(--radius, 6px);
+  background: color-mix(in srgb, var(--tone, var(--muted)) 8%, var(--surface));
+  color: color-mix(in srgb, var(--tone, var(--muted)) 85%, var(--ink));
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.loyalty-progress-note.tone-danger { --tone: var(--danger); }
+.loyalty-progress-note.tone-warning { --tone: var(--warning); }
+
+@keyframes loyalty-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--primary) 6%, transparent);
+  }
+}
+
+/* Inicio: guía de tres pasos */
+.loyalty-howto {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loyalty-howto a,
+.loyalty-howto button {
+  display: flex;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: var(--radius-card, 6px);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.loyalty-howto a:hover,
+.loyalty-howto button:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.loyalty-howto-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  color: var(--primary);
+}
+
+.loyalty-howto a > span:last-child,
+.loyalty-howto button > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.loyalty-howto strong {
+  font-family: var(--display-font);
+  font-size: 16px;
+}
+
+.loyalty-howto small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Contador del carrito: late al agregar */
+.loyalty-cart-badge {
+  animation: loyalty-badge 420ms ease;
+}
+
+@keyframes loyalty-badge {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 980px) {
+  .loyalty-howto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .loyalty-switch {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .loyalty-reward-cta {
+    display: none;
+  }
+
+  .loyalty-howto a,
+  .loyalty-howto button {
+    padding: 12px 14px;
+  }
+
+  .loyalty-step-label {
+    font-size: 10.5px;
+  }
+
+  .loyalty-step-dot {
+    width: 26px;
+    height: 26px;
+  }
+
+  .loyalty-steps li + li::before {
+    top: 12px;
+  }
+
+  .loyalty-cart-steps {
+    gap: 8px 14px;
+  }
+
+  .loyalty-cart-steps li {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loyalty-grid > *,
+  .loyalty-cart-line,
+  .loyalty-cart-badge,
+  .loyalty-steps li.is-current .loyalty-step-dot {
+    animation: none;
+  }
+
+  .loyalty-progress-fill,
+  .loyalty-reward-media img,
+  .loyalty-reward-media > svg {
+    transition: none;
+  }
+}
+
+/* Con pocos resultados las tarjetas no se estiran: conservan su ancho y dejan hueco a la derecha. */
+@media (min-width: 981px) {
+  .loyalty-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+/* ── Carrito flotante ────────────────────────────────────────────────────────────── */
+
+.cart-fab {
+  position: fixed;
+  right: clamp(16px, 3vw, 32px);
+  bottom: calc(clamp(16px, 3vw, 28px) + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary-dark);
+  color: var(--surface);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--primary-dark) 38%, transparent);
+  cursor: pointer;
+  animation: cart-fab-in 260ms ease both;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.cart-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--primary-dark) 45%, transparent);
+}
+
+.cart-fab:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  outline-offset: 3px;
+}
+
+/* Al agregar un premio el botón vuelve a montarse (key) y hace un pequeño salto. */
+.cart-fab.has-items {
+  padding-right: 20px;
+  animation: cart-fab-bump 480ms ease both;
+}
+
+.cart-fab-icon {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 14%, transparent);
+}
+
+.cart-fab-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  padding: 0 5px;
+  border: 2px solid var(--primary-dark);
+  border-radius: 999px;
+  background: var(--copper);
+  color: var(--surface);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.cart-fab-copy {
+  display: grid;
+  gap: 1px;
+  text-align: left;
+  line-height: 1.1;
+}
+
+.cart-fab-copy small {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+  text-transform: uppercase;
+}
+
+.cart-fab-copy strong {
+  font-family: var(--display-font);
+  font-size: 17px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@keyframes cart-fab-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cart-fab-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.1); }
+  65% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+/* Panel lateral */
+.cart-drawer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+}
+
+.cart-drawer-layer.is-open {
+  pointer-events: auto;
+}
+
+.cart-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.cart-drawer-layer.is-open .cart-drawer-backdrop {
+  opacity: 1;
+}
+
+.cart-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  width: min(420px, 100vw);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: -24px 0 60px color-mix(in srgb, var(--ink) 22%, transparent);
+  transform: translateX(105%);
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cart-drawer-layer.is-open .cart-drawer {
+  transform: translateX(0);
+}
+
+.cart-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 16px;
+  border-top: 3px solid var(--primary-dark);
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-drawer-header h2 {
+  margin: 4px 0 0;
+  font-family: var(--display-font);
+  font-size: 26px;
+}
+
+.cart-drawer-header h2 small {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.cart-drawer-items {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 4px 20px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.cart-drawer-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 10px 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  animation: loyalty-rise 220ms ease both;
+}
+
+.cart-drawer-item:last-child {
+  border-bottom: 0;
+}
+
+.cart-drawer-copy {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cart-drawer-copy strong {
+  overflow: hidden;
+  font-family: var(--display-font);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cart-drawer-copy small,
+.cart-drawer-copy span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cart-drawer-copy span {
+  color: var(--primary-dark);
+  font-weight: 800;
+}
+
+.cart-drawer-controls {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cart-drawer-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.cart-drawer-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 32px 28px;
+  text-align: center;
+}
+
+.cart-drawer-empty strong {
+  font-family: var(--display-font);
+  font-size: 20px;
+}
+
+.cart-drawer-empty p {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+
+.cart-drawer-footer {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px calc(18px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 35%, var(--surface));
+}
+
+.cart-drawer-footer .loyalty-budget {
+  padding-bottom: 12px;
+}
+
+.cart-drawer-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.cart-drawer-total span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cart-drawer-total strong {
+  color: var(--primary-dark);
+  font-family: var(--display-font);
+  font-size: 26px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.cart-drawer-keep {
+  justify-self: center;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.loyalty-open-cart {
+  justify-self: start;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* En el teléfono: botón solo con ícono y contador; el panel ocupa toda la pantalla. */
+@media (max-width: 720px) {
+  .cart-fab.has-items {
+    padding-right: 8px;
+  }
+
+  .cart-fab-copy {
+    display: none;
+  }
+
+  .cart-drawer {
+    width: 100vw;
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-fab,
+  .cart-fab.has-items,
+  .cart-drawer-item {
+    animation: none;
+  }
+
+  .cart-drawer,
+  .cart-drawer-backdrop {
+    transition: none;
+  }
+}
+
+/* Espacio al final para que el botón flotante no tape lo último de la página. */
+.loyalty-page {
+  padding-bottom: 84px;
+}
+
+/* ── Navegación del canje: tres secciones grandes ────────────────────────────────── */
+
+.loyalty-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: calc(var(--radius, 6px) + 6px);
+  background: color-mix(in srgb, var(--surface-muted) 70%, var(--surface));
+}
+
+.loyalty-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: calc(var(--radius, 6px) + 2px);
+  color: var(--muted);
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.loyalty-nav-item:hover {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--primary-dark);
+}
+
+.loyalty-nav-item.active {
+  background: var(--surface);
+  color: var(--primary-dark);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 10%, transparent), 0 6px 16px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.loyalty-nav-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  color: var(--primary);
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.loyalty-nav-item.active .loyalty-nav-icon {
+  background: var(--primary-dark);
+  color: var(--surface);
+}
+
+.loyalty-nav-copy {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.loyalty-nav-copy strong {
+  overflow: hidden;
+  color: inherit;
+  font-family: var(--display-font);
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loyalty-nav-copy small {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Subnavegación de Premios: dos opciones subrayadas, discretas */
+.loyalty-subnav {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.loyalty-subnav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 6px 0 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.loyalty-subnav a:hover {
+  color: var(--primary-dark);
+}
+
+.loyalty-subnav a.active {
+  border-bottom-color: var(--rule, var(--primary-dark));
+  color: var(--primary-dark);
+}
+
+/* Tarjetas de puntos como atajos */
+.metric-card.is-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.metric-card.is-link:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--line));
+}
+
+.metric-card.is-link small::after {
+  margin-left: 4px;
+  content: "→";
+  font-style: normal;
+  transition: margin-left 150ms ease;
+}
+
+.metric-card.is-link:hover small::after {
+  margin-left: 8px;
+}
+
+/* ── Catálogo como revista de sala de espera ─────────────────────────────────────── */
+
+.magazine-masthead {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 18px 26px 20px;
+  border-top: 4px double var(--rule, var(--ink));
+  border-bottom: 1px solid var(--rule, var(--ink));
+  background:
+    radial-gradient(circle at 92% 20%, color-mix(in srgb, var(--copper) 14%, transparent), transparent 40%),
+    color-mix(in srgb, var(--paper) 60%, var(--surface));
+  overflow: hidden;
+}
+
+.magazine-masthead-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 18px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line-strong) 60%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.magazine-masthead-top span:first-child {
+  color: var(--copper);
+}
+
+.magazine-masthead h2 {
+  margin: 6px 0 0;
+  color: var(--primary-dark);
+  font-family: var(--display-font);
+  font-size: clamp(34px, 5vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.magazine-masthead h2 em {
+  color: var(--copper);
+  font-size: 0.55em;
+  font-weight: 600;
+}
+
+.magazine-masthead p {
+  max-width: 560px;
+  margin: 4px 0 0;
+  color: color-mix(in srgb, var(--ink) 72%, var(--muted));
+  font-family: var(--display-font);
+  font-size: 16px;
+  font-style: italic;
+}
+
+/* Índice "En esta edición" con secciones numeradas */
+.magazine-index {
+  display: grid;
+  gap: 8px;
+}
+
+.magazine-index-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.magazine-section {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 6px);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--display-font);
+  font-size: 15px;
+  font-weight: 700;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.magazine-section span {
+  color: var(--copper);
+  font-family: var(--display-font);
+  font-size: 12px;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 800;
+}
+
+.magazine-section:hover {
+  border-color: var(--primary);
+}
+
+.magazine-section.active {
+  border-color: var(--primary-dark);
+  background: var(--primary-dark);
+  color: var(--surface);
+}
+
+.magazine-section.active span {
+  color: color-mix(in srgb, var(--copper) 55%, var(--surface));
+}
+
+/* Páginas: número en la esquina, como en una revista */
+.loyalty-magazine .loyalty-reward-body {
+  position: relative;
+  padding-bottom: 26px;
+}
+
+.loyalty-page-number {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  color: var(--muted);
+  font-family: var(--display-font);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* Premio de portada: ocupa dos columnas y dos filas, con título grande */
+.loyalty-reward.is-cover {
+  position: relative;
+  grid-column: span 2;
+  grid-row: span 2;
+  border-top: 3px solid var(--copper);
+}
+
+.loyalty-reward.is-cover .loyalty-reward-media {
+  aspect-ratio: auto;
+  flex: 1;
+  min-height: 240px;
+}
+
+.loyalty-reward.is-cover .loyalty-reward-media > svg {
+  width: 64px;
+  height: 64px;
+}
+
+.loyalty-reward.is-cover .loyalty-reward-body {
+  gap: 6px;
+  padding: 18px 22px 30px;
+}
+
+.loyalty-reward.is-cover .loyalty-reward-body strong {
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.1;
+}
+
+.loyalty-reward.is-cover .loyalty-price strong {
+  font-size: 26px;
+}
+
+.loyalty-cover-lead {
+  display: -webkit-box;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--ink) 70%, var(--muted));
+  font-family: var(--display-font);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.loyalty-cover-flag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: var(--copper);
+  color: var(--surface);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.loyalty-reward.is-cover {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 980px) {
+  .loyalty-nav-item {
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  /* Teléfono: ícono arriba y nombre abajo, como una barra de pestañas de app */
+  .loyalty-nav {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .loyalty-nav-item {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+
+  .loyalty-nav-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .loyalty-nav-copy strong {
+    font-size: 13.5px;
+  }
+
+  .loyalty-nav-copy small {
+    display: none;
+  }
+
+  .magazine-masthead {
+    padding: 14px 16px 16px;
+  }
+
+  .magazine-masthead-top span:last-child {
+    display: none;
+  }
+
+  .magazine-masthead p {
+    font-size: 14.5px;
+  }
+
+  .loyalty-reward.is-cover {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+
+  .loyalty-reward.is-cover .loyalty-reward-media {
+    min-height: 150px;
+  }
+
+  .loyalty-reward.is-cover .loyalty-reward-body strong {
+    font-size: 22px;
+  }
+}
+
+/* El pie de la barra de avance no hereda el estilo de la categoría (versalitas en cobre). */
+.loyalty-reward-body .loyalty-progress-label small {
+  color: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Tablet: la portada ocupa dos columnas pero una sola fila, con imagen apaisada. */
+@media (max-width: 980px) {
+  .loyalty-reward.is-cover {
+    grid-row: auto;
+  }
+
+  .loyalty-reward.is-cover .loyalty-reward-media {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 16 / 7;
+  }
 }

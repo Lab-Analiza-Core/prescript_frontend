@@ -1,10 +1,11 @@
-import { Gift, Home, ListChecks, MapPin, ReceiptText, RefreshCw, ShoppingCart } from "lucide-react";
-import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Gift, LayoutGrid, ListChecks, MapPin, ReceiptText, RefreshCw, Sparkles } from "lucide-react";
+import { useCallback, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { useLoyaltyCart } from "../hooks/useLoyaltyCart";
 import { BLOCKED_MESSAGES, formatDate } from "../loyaltyUtils";
 import { getSummary, syncPoints } from "../services/loyaltyService";
+import { CartDrawer } from "./CartDrawer";
 import { PointsSummary } from "./PointsSummary";
 import { RegionModal } from "./RegionModal";
 import { PageHeader } from "../../../shared/components/PageHeader";
@@ -16,13 +17,18 @@ import { getCountryLocale } from "../../../shared/utils/countryUtils";
 
 import "../loyalty.css";
 
-const TABS = [
-  { end: true, icon: Home, label: "Inicio", to: "/app/canje" },
-  { icon: Gift, label: "Catálogo", to: "/app/canje/catalogo" },
-  { icon: ShoppingCart, isCart: true, label: "Carrito", to: "/app/canje/carrito" },
-  { icon: ListChecks, label: "Mis solicitudes", to: "/app/canje/solicitudes" },
-  { icon: ReceiptText, label: "Estado de cuenta", to: "/app/canje/estado-de-cuenta" },
+// Tres secciones claras. "Premios" agrupa destacados, catálogo y la ficha de cada premio.
+const SECTIONS = [
+  { icon: Gift, key: "premios", label: "Premios", hint: "Elige y canjea", match: ["/app/canje", "/app/canje/catalogo", "/app/canje/premio", "/app/canje/carrito"], to: "/app/canje" },
+  { icon: ListChecks, key: "solicitudes", label: "Mis solicitudes", hint: "Sigue tus pedidos", match: ["/app/canje/solicitudes"], to: "/app/canje/solicitudes" },
+  { icon: ReceiptText, key: "movimientos", label: "Movimientos", hint: "Tu estado de cuenta", match: ["/app/canje/estado-de-cuenta"], to: "/app/canje/estado-de-cuenta" },
 ];
+
+const sectionFor = (pathname) => {
+  const path = pathname.replace(/\/+$/, "");
+  const found = [...SECTIONS].reverse().find((section) => section.match.some((prefix) => (prefix === "/app/canje" ? path === prefix : path.startsWith(prefix))));
+  return found?.key || "premios";
+};
 
 const REGION_LATER_KEY = "prescript_loyalty_region_later";
 
@@ -48,7 +54,23 @@ export function LoyaltySection() {
   const cart = useLoyaltyCart(user?.id);
   const [isSyncing, setIsSyncing] = useState(false);
   const [regionPrompt, setRegionPrompt] = useState(() => (readRegionLater() ? "closed" : "auto"));
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [cartBump, setCartBump] = useState(0);
+  const location = useLocation();
   const data = summary.data;
+  const openCart = useCallback(() => setIsCartOpen(true), []);
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
+  // Agregar abre el carrito flotante: se ve al momento qué se guardó y cuánto suma.
+  const addToCart = useCallback(
+    (reward, quantity, attributes) => {
+      cart.add(reward, quantity, attributes);
+      setCartBump((value) => value + 1);
+      setIsCartOpen(true);
+    },
+    [cart],
+  );
+  const isCheckout = location.pathname.startsWith("/app/canje/carrito");
+  const section = sectionFor(location.pathname);
 
   if (summary.error) {
     return (
@@ -131,17 +153,50 @@ export function LoyaltySection() {
         </p>
       ) : null}
 
-      <nav aria-label="Secciones del canje" className="admin-tabs loyalty-tabs">
-        {TABS.map(({ end, icon: Icon, isCart, label, to }) => (
-          <NavLink className={({ isActive }) => (isActive ? "admin-tab active" : "admin-tab")} end={end} key={to} to={to}>
-            <Icon size={16} aria-hidden="true" />
-            {label}
-            {isCart && cart.count ? <span className="filter-count">{cart.count}</span> : null}
-          </NavLink>
-        ))}
+      <nav aria-label="Secciones del canje" className="loyalty-nav">
+        {SECTIONS.map(({ hint, icon: Icon, key, label, to }) => {
+          const active = section === key;
+          const badge = key === "solicitudes" && data.open_requests ? `${data.open_requests} de ${data.max_open_requests}` : null;
+          return (
+            <Link aria-current={active ? "page" : undefined} className={active ? "loyalty-nav-item active" : "loyalty-nav-item"} key={key} to={to}>
+              <span className="loyalty-nav-icon" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+              <span className="loyalty-nav-copy">
+                <strong>{label}</strong>
+                <small>{badge ? `${badge} abiertas` : hint}</small>
+              </span>
+            </Link>
+          );
+        })}
       </nav>
 
-      <Outlet context={{ cart, locale, reloadSummary: summary.reload, summary: data }} />
+      {/* Dentro de Premios: destacados o catálogo completo, sin salir de la sección. */}
+      {section === "premios" && !isCheckout && !location.pathname.includes("/premio/") ? (
+        <div aria-label="Ver premios" className="loyalty-subnav" role="group">
+          <NavLink className={({ isActive }) => (isActive ? "active" : "")} end to="/app/canje">
+            <Sparkles size={15} aria-hidden="true" />
+            Destacados
+          </NavLink>
+          <NavLink className={({ isActive }) => (isActive ? "active" : "")} to="/app/canje/catalogo">
+            <LayoutGrid size={15} aria-hidden="true" />
+            Catálogo completo
+          </NavLink>
+        </div>
+      ) : null}
+
+      <Outlet context={{ addToCart, cart, locale, openCart, reloadSummary: summary.reload, summary: data }} />
+
+      <CartDrawer
+        bump={cartBump}
+        cart={cart}
+        isOpen={isCartOpen}
+        locale={locale}
+        onClose={closeCart}
+        onOpen={openCart}
+        projected={data.points?.projected}
+        showButton={!isCheckout}
+      />
 
       {showRegion ? (
         <RegionModal

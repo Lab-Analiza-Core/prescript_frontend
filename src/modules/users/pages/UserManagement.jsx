@@ -1,4 +1,4 @@
-import { Edit3, Filter, Globe2, KeyRound, MapPin, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { AtSign, Edit3, Filter, Globe2, KeyRound, MapPin, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { createUser, deactivateUser, listUsers, resetUserPassword, updateUser } from "../services/userService";
@@ -10,6 +10,12 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { UserModal } from "../components/UserModal";
 import { ROLE_OPTIONS, roleLabel } from "../userConstants";
 import { SearchSelect } from "../../../shared/components/SearchSelect";
+import { CardGrid, EntityCard } from "../../../shared/components/directory/EntityCard";
+import { ViewToggle } from "../../../shared/components/directory/ViewToggle";
+import { useViewMode } from "../../../shared/components/directory/useViewMode";
+
+// Color del filete de la tarjeta según el rol; todos salen de la paleta del tema.
+const ROLE_TONES = { admin: "dark", country_manager: "warning", doctor: "", nurse: "copper", secretary: "accent", patient: "muted" };
 
 const getLoadErrorMessage = (error) => {
   if (error.response?.status === 403) {
@@ -36,6 +42,7 @@ const getInitials = (user) => {
 };
 
 export function UserManagement() {
+  const [view, setView] = useViewMode("usuarios");
   const { showToast } = useToast();
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState([]);
@@ -164,6 +171,20 @@ export function UserManagement() {
     }
   };
 
+  const renderActions = (user) => (
+    <>
+      <button className="icon-button" onClick={() => openEdit(user)} type="button" aria-label="Editar usuario" title="Editar">
+        <Edit3 size={17} aria-hidden="true" />
+      </button>
+      <button className="icon-button" onClick={() => setConfirmState({ type: "reset", user })} type="button" aria-label="Resetear contrasena" title="Resetear contraseña">
+        <KeyRound size={17} aria-hidden="true" />
+      </button>
+      <button className="icon-button danger-icon-button" onClick={() => setConfirmState({ type: "deactivate", user })} type="button" aria-label="Desactivar usuario" title="Desactivar">
+        <Trash2 size={17} aria-hidden="true" />
+      </button>
+    </>
+  );
+
   return (
     <div className="page-stack user-management-page">
       <PageHeader
@@ -208,6 +229,7 @@ export function UserManagement() {
               <Search size={17} aria-hidden="true" />
               Buscar
             </button>
+            <ViewToggle onChange={setView} view={view} />
           </div>
         </div>
 
@@ -243,6 +265,43 @@ export function UserManagement() {
           </div>
         ) : null}
 
+        {view === "cards" ? (
+          <div className="user-cards">
+            {isLoading ? <div className="empty-state">Cargando usuarios</div> : null}
+            {!isLoading && users.length === 0 ? <div className="empty-state">Sin usuarios para mostrar</div> : null}
+            {!isLoading && users.length ? (
+              <CardGrid>
+                {users.map((user) => {
+                  const countryName = user.country?.name || user.profile?.country?.name;
+                  const role = String(user.primary_role || "").toLowerCase();
+                  return (
+                    <EntityCard
+                      actions={renderActions(user)}
+                      avatar={{ name: getInitials(user) }}
+                      inactive={!user.is_active}
+                      key={user.id}
+                      lines={[
+                        { icon: AtSign, text: user.email || user.username },
+                        { icon: countryName ? MapPin : Globe2, text: countryName || "Global" },
+                      ]}
+                      onOpen={() => openEdit(user)}
+                      status={{ tone: user.is_active ? "success" : "muted", label: user.is_active ? "Activo" : "Inactivo" }}
+                      subtitle={user.username && user.username !== user.email ? user.username : null}
+                      tags={
+                        <span className={`role-badge role-${role || "none"}`}>
+                          <ShieldCheck size={14} aria-hidden="true" />
+                          {roleLabel(user.primary_role)}
+                        </span>
+                      }
+                      title={user.full_name || user.username}
+                      tone={ROLE_TONES[role] || undefined}
+                    />
+                  );
+                })}
+              </CardGrid>
+            ) : null}
+          </div>
+        ) : (
         <div className="user-table">
           <div className="table-row table-head user-row">
             <span>Usuario</span>
@@ -281,21 +340,12 @@ export function UserManagement() {
                   {countryName ? <MapPin size={14} aria-hidden="true" /> : <Globe2 size={14} aria-hidden="true" />}
                   {countryName || "Global"}
                 </span>
-                <div className="row-actions">
-                  <button className="icon-button" onClick={() => openEdit(user)} type="button" aria-label="Editar usuario">
-                    <Edit3 size={17} aria-hidden="true" />
-                  </button>
-                  <button className="icon-button" onClick={() => setConfirmState({ type: "reset", user })} type="button" aria-label="Resetear contrasena">
-                    <KeyRound size={17} aria-hidden="true" />
-                  </button>
-                  <button className="icon-button danger-icon-button" onClick={() => setConfirmState({ type: "deactivate", user })} type="button" aria-label="Desactivar usuario">
-                    <Trash2 size={17} aria-hidden="true" />
-                  </button>
-                </div>
+                <div className="row-actions">{renderActions(user)}</div>
               </article>
               );
             })}
         </div>
+        )}
         <Pagination isLoading={isLoading} onPageChange={(nextPage) => loadUsers(filters, nextPage)} page={page} total={total} />
       </div>
 

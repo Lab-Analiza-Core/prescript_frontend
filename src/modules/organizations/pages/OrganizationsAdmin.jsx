@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Building2, Edit3, FileText, Plus, Settings2, UserCheck } from "lucide-react";
+import { Building2, Edit3, FileText, MapPin, Plus, Settings2, Stethoscope, UserCheck } from "lucide-react";
 
 import { createOrganization, listOrganizations, updateOrganization } from "../services/organizationService";
 import { PageHeader } from "../../../shared/components/PageHeader";
@@ -13,6 +13,9 @@ import { OrganizationWorkspace } from "../components/OrganizationWorkspace";
 import { OrgAdminRequestsPanel } from "../components/OrgAdminRequestsPanel";
 import { TermsPanel } from "../components/TermsPanel";
 import { ORGANIZATION_STATUS_LABELS } from "../organizationConstants";
+import { CardGrid, EntityCard } from "../../../shared/components/directory/EntityCard";
+import { ViewToggle } from "../../../shared/components/directory/ViewToggle";
+import { useViewMode } from "../../../shared/components/directory/useViewMode";
 
 const COLUMNS = "minmax(180px,1.4fr) 0.8fr 1fr 1fr 0.7fr 100px";
 
@@ -48,6 +51,7 @@ function OrganizationsAdminContent({ countries }) {
   const [modal, setModal] = useState({ isOpen: false, organization: null });
   const [selected, setSelected] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [view, setView] = useViewMode("organizaciones");
 
   const { data, error, isLoading, page, reload, setPage, total } = usePagedResource(
     (pageNumber) => listOrganizations({ search: appliedSearch, page: pageNumber }),
@@ -81,6 +85,17 @@ function OrganizationsAdminContent({ countries }) {
       setIsSaving(false);
     }
   };
+
+  const renderActions = (organization) => (
+    <>
+      <button className="icon-button" onClick={() => selectOrganization(organization.id)} type="button" aria-label="Gestionar organizacion" title="Gestionar: miembros, invitaciones y apariencia">
+        <Settings2 size={16} aria-hidden="true" />
+      </button>
+      <button className="icon-button" onClick={() => setModal({ isOpen: true, organization })} type="button" aria-label="Editar organizacion" title="Editar datos de la organizacion">
+        <Edit3 size={16} aria-hidden="true" />
+      </button>
+    </>
+  );
 
   return (
     <div className="page-stack">
@@ -137,9 +152,45 @@ function OrganizationsAdminContent({ countries }) {
                 <button className="secondary-action compact" onClick={() => setAppliedSearch(search.trim())} type="button">
                   Buscar
                 </button>
+                <ViewToggle onChange={setView} view={view} />
               </div>
             </div>
 
+            {view === "cards" ? (
+              <div className="user-cards">
+                {isLoading && !data ? <div className="empty-state">Cargando organizaciones</div> : null}
+                {error ? <div className="empty-state">{getApiErrorMessage(error, "No se pudieron cargar las organizaciones.")}</div> : null}
+                {data && organizations.length === 0 ? <div className="empty-state">Sin organizaciones para mostrar</div> : null}
+                {organizations.length ? (
+                  <CardGrid>
+                    {organizations.map((organization) => {
+                      const active = organization.status === "active";
+                      return (
+                        <EntityCard
+                          actions={renderActions(organization)}
+                          avatar={{ icon: Building2 }}
+                          inactive={!active}
+                          key={organization.id}
+                          lines={[
+                            { icon: MapPin, text: [organization.country_name, organization.division_name ? `${organization.division_type}: ${organization.division_name}` : ""].filter(Boolean).join(" · ") || "Sin país" },
+                            {
+                              icon: Stethoscope,
+                              text: organization.medical_area_names?.join(", ") || "Sin área médica",
+                              muted: !organization.medical_area_names?.length,
+                            },
+                          ]}
+                          onOpen={() => selectOrganization(organization.id)}
+                          status={{ tone: active ? "success" : "danger", label: ORGANIZATION_STATUS_LABELS[organization.status] || organization.status }}
+                          tags={organization.is_interactive_core ? <span className="role-badge">Interactive Core</span> : null}
+                          title={organization.name}
+                          tone={organization.id === selected ? "dark" : undefined}
+                        />
+                      );
+                    })}
+                  </CardGrid>
+                ) : null}
+              </div>
+            ) : (
             <div className="user-table">
               <div className="table-row table-head admin-row" style={{ "--cols": COLUMNS }}>
                 <span>Organizacion</span>
@@ -171,17 +222,11 @@ function OrganizationsAdminContent({ countries }) {
                   <span className={organization.status === "active" ? "status-badge confirmed" : "status-badge cancelled"}>
                     {ORGANIZATION_STATUS_LABELS[organization.status] || organization.status}
                   </span>
-                  <div className="row-actions">
-                    <button className="icon-button" onClick={() => selectOrganization(organization.id)} type="button" aria-label="Gestionar organizacion" title="Gestionar: miembros, invitaciones y apariencia">
-                      <Settings2 size={16} aria-hidden="true" />
-                    </button>
-                    <button className="icon-button" onClick={() => setModal({ isOpen: true, organization })} type="button" aria-label="Editar organizacion" title="Editar datos de la organizacion">
-                      <Edit3 size={16} aria-hidden="true" />
-                    </button>
-                  </div>
+                  <div className="row-actions">{renderActions(organization)}</div>
                 </article>
               ))}
             </div>
+            )}
             <Pagination isLoading={isLoading} onPageChange={setPage} page={page} total={total} />
           </div>
 

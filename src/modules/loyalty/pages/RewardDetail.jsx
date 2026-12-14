@@ -2,17 +2,14 @@ import { ArrowLeft, Gift, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 
-import { PointsPrice, QuantityStepper } from "../components/LoyaltyParts";
+import { AttributePicker, PointsPrice, PointsProgress, QuantityStepper } from "../components/LoyaltyParts";
 import { formatPoints, maxQuantity, pointsMissing, rewardPrice } from "../loyaltyUtils";
 import { getReward } from "../services/loyaltyService";
-import { SearchSelect } from "../../../shared/components/SearchSelect";
-import { useToast } from "../../../shared/context/useToast";
 import { useApiResource } from "../../../shared/hooks/useApiResource";
 
 export function RewardDetail() {
   const { rewardId } = useParams();
-  const { cart, locale, summary } = useOutletContext();
-  const { showToast } = useToast();
+  const { addToCart: addLine, cart, locale, openCart, summary } = useOutletContext();
   const reward = useApiResource(() => getReward(rewardId), rewardId);
   const [imageIndex, setImageIndex] = useState(0);
   const [attributes, setAttributes] = useState({});
@@ -30,13 +27,12 @@ export function RewardDetail() {
 
   const images = data.images?.length ? data.images : data.image_url ? [{ url: data.image_url }] : [];
   const limit = maxQuantity(data);
-  const missing = pointsMissing(rewardPrice(data) * quantity, summary.points?.projected);
+  const safeQuantity = limit ? Math.min(quantity, limit) : quantity;
+  const totalPoints = rewardPrice(data) * safeQuantity;
+  const missing = pointsMissing(totalPoints, summary.points?.projected);
   const pendingAttributes = (data.attributes || []).filter((attribute) => !attributes[attribute.name]);
 
-  const addToCart = () => {
-    cart.add(data, quantity, attributes);
-    showToast(`${data.name} agregado al carrito.`, "success");
-  };
+  const addToCart = () => addLine(data, safeQuantity, attributes);
 
   return (
     <div className="page-stack">
@@ -75,39 +71,40 @@ export function RewardDetail() {
           {data.description ? <p>{data.description}</p> : null}
 
           {(data.attributes || []).map((attribute) => (
-            <label key={attribute.id}>
-              {attribute.name}
-              <SearchSelect
-                aria-label={attribute.name}
-                onChange={(event) => setAttributes((current) => ({ ...current, [attribute.name]: event.target.value }))}
-                value={attributes[attribute.name] || ""}
-              >
-                <option value="">Elige {attribute.name.toLowerCase()}</option>
-                {attribute.values.map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </SearchSelect>
-            </label>
+            <AttributePicker
+              attribute={attribute}
+              key={attribute.id}
+              onChange={(value) => setAttributes((current) => ({ ...current, [attribute.name]: value }))}
+              value={attributes[attribute.name] || ""}
+            />
           ))}
 
           {limit ? (
-            <div className="loyalty-buy">
-              <QuantityStepper max={limit} onChange={setQuantity} value={Math.min(quantity, limit)} />
-              <button className="primary-action" disabled={pendingAttributes.length > 0} onClick={addToCart} type="button">
-                <ShoppingCart size={18} aria-hidden="true" />
-                Agregar al carrito
-              </button>
+            <div className="loyalty-buy-box">
+              <div className="loyalty-buy-total">
+                <span>Total</span>
+                <strong>{formatPoints(totalPoints, locale)} pts</strong>
+              </div>
+              <PointsProgress locale={locale} price={totalPoints} projected={summary.points?.projected} />
+              <div className="loyalty-buy">
+                <QuantityStepper max={limit} onChange={setQuantity} value={safeQuantity} />
+                <button className="primary-action" disabled={pendingAttributes.length > 0} onClick={addToCart} type="button">
+                  <ShoppingCart size={18} aria-hidden="true" />
+                  Agregar al carrito
+                </button>
+              </div>
+              {pendingAttributes.length ? (
+                <p className="loyalty-hint">Elige {pendingAttributes.map((attribute) => attribute.name.toLowerCase()).join(" y ")} para agregarlo.</p>
+              ) : null}
+              {missing ? <p className="loyalty-hint">Puedes agregarlo igual; el carrito te dirá si te alcanza al confirmar.</p> : null}
             </div>
           ) : (
             <p className="form-notice">Este premio está agotado por ahora.</p>
           )}
-          {limit && missing ? <p className="loyalty-hint">Te faltan {formatPoints(missing, locale)} puntos para esta cantidad.</p> : null}
           {cart.count ? (
-            <Link className="link-action" to="/app/canje/carrito">
+            <button className="link-action loyalty-open-cart" onClick={openCart} type="button">
               Ver carrito ({cart.count})
-            </Link>
+            </button>
           ) : null}
         </div>
       </article>

@@ -1,4 +1,4 @@
-import { Edit3, FilePlus2, Filter, Plus, Search, UserX } from "lucide-react";
+import { CalendarDays, Edit3, FilePlus2, Filter, IdCard, Mail, Phone, Plus, Search, Stethoscope, UserX } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -11,6 +11,9 @@ import { DeactivatePatientDialog } from "../components/DeactivatePatientDialog";
 import { PatientModal } from "../components/PatientModal";
 import { getCountryLocale } from "../../../shared/utils/countryUtils";
 import { SearchSelect } from "../../../shared/components/SearchSelect";
+import { CardGrid, EntityCard } from "../../../shared/components/directory/EntityCard";
+import { ViewToggle } from "../../../shared/components/directory/ViewToggle";
+import { useViewMode } from "../../../shared/components/directory/useViewMode";
 
 import "../patients.css";
 
@@ -43,6 +46,7 @@ export function PatientList() {
   const [confirmState, setConfirmState] = useState({ isOpen: false, patient: null });
   const [isDeactivating, setIsDeactivating] = useState(false);
   const requiresDoctor = user?.role !== "doctor";
+  const [view, setView] = useViewMode("pacientes");
 
   const activeFiltersCount = useMemo(
     () => Object.values(filters).filter((value) => String(value).trim()).length,
@@ -171,6 +175,30 @@ export function PatientList() {
     }
   };
 
+  const renderActions = (patient) => (
+    <>
+      {user?.role === "doctor" && patient.is_active !== false ? (
+        <Link aria-label="Nueva receta" className="icon-button" title="Nueva receta" to={`/app/recetas?patient=${patient.id}`}>
+          <FilePlus2 size={17} aria-hidden="true" />
+        </Link>
+      ) : null}
+      <button className="icon-button" onClick={() => openEditModal(patient)} type="button" aria-label="Modificar paciente" title="Modificar">
+        <Edit3 size={17} aria-hidden="true" />
+      </button>
+      {patient.is_active === false ? null : (
+        <button
+          className="icon-button danger-icon-button"
+          onClick={() => openDeactivateDialog(patient)}
+          type="button"
+          aria-label="Desactivar paciente"
+          title="Desactivar"
+        >
+          <UserX size={17} aria-hidden="true" />
+        </button>
+      )}
+    </>
+  );
+
   return (
     <div className="page-stack">
       <PageHeader
@@ -219,6 +247,7 @@ export function PatientList() {
               <Search size={17} aria-hidden="true" />
               Buscar
             </button>
+            <ViewToggle onChange={setView} view={view} />
           </div>
         </div>
 
@@ -276,6 +305,37 @@ export function PatientList() {
 
       {errorMessage ? <p className="form-error">{errorMessage}</p> : null}
 
+      {view === "cards" ? (
+        <div className="directory-cards">
+          {isLoading ? <div className="empty-state">Cargando pacientes</div> : null}
+          {!isLoading && patients.length === 0 ? <div className="empty-state">Sin pacientes activos</div> : null}
+          {!isLoading && patients.length ? (
+            <CardGrid>
+              {patients.map((patient) => {
+                const inactive = patient.is_active === false;
+                return (
+                  <EntityCard
+                    actions={renderActions(patient)}
+                    inactive={inactive}
+                    key={patient.id}
+                    lines={[
+                      { icon: IdCard, text: patient.dni || "Sin DNI", muted: !patient.dni },
+                      { icon: Phone, text: patient.phone || "Sin teléfono", muted: !patient.phone },
+                      { icon: Mail, text: patient.email || "Sin correo", muted: !patient.email },
+                      ...(requiresDoctor ? [{ icon: Stethoscope, text: patient.doctor_name || "Sin doctor", muted: !patient.doctor_name }] : []),
+                      { icon: CalendarDays, text: `Registrado ${formatDate(patient.created_at, locale)}` },
+                    ]}
+                    status={{ tone: inactive ? "muted" : "success", label: inactive ? "Inactivo" : "Activo" }}
+                    title={patient.full_name}
+                    to={`/app/pacientes/${patient.id}`}
+                  />
+                );
+              })}
+            </CardGrid>
+          ) : null}
+          <Pagination isLoading={isLoading} onPageChange={(nextPage) => loadPatients(filters, nextPage)} page={page} total={total} />
+        </div>
+      ) : (
       <div className="table-panel patient-table">
         <div className="table-row table-head patient-row">
           <span>DNI</span>
@@ -298,30 +358,12 @@ export function PatientList() {
                 </Link>
               </strong>
               <span>{formatDate(patient.created_at, locale)}</span>
-              <div className="row-actions">
-                {user?.role === "doctor" && patient.is_active !== false ? (
-                  <Link aria-label="Nueva receta" className="icon-button" title="Nueva receta" to={`/app/recetas?patient=${patient.id}`}>
-                    <FilePlus2 size={17} aria-hidden="true" />
-                  </Link>
-                ) : null}
-                <button className="icon-button" onClick={() => openEditModal(patient)} type="button" aria-label="Modificar paciente">
-                  <Edit3 size={17} aria-hidden="true" />
-                </button>
-                {patient.is_active === false ? null : (
-                  <button
-                    className="icon-button danger-icon-button"
-                    onClick={() => openDeactivateDialog(patient)}
-                    type="button"
-                    aria-label="Desactivar paciente"
-                  >
-                    <UserX size={17} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
+              <div className="row-actions">{renderActions(patient)}</div>
             </article>
           ))}
         <Pagination isLoading={isLoading} onPageChange={(nextPage) => loadPatients(filters, nextPage)} page={page} total={total} />
       </div>
+      )}
 
       {modalState.isOpen ? (
         <PatientModal

@@ -1,5 +1,6 @@
-import { TrendingUp } from "lucide-react";
+import { FileText, TrendingUp, UserCheck, Users } from "lucide-react";
 
+import { MetricCard } from "../../../shared/components/MetricCard";
 import { PageHeader } from "../../../shared/components/PageHeader";
 
 export function ManagerDashboard() {
@@ -10,21 +11,9 @@ export function ManagerDashboard() {
       </PageHeader>
 
       <div className="metric-grid">
-        <div className="metric-card">
-          <span>Presentismo</span>
-          <strong>88%</strong>
-          <small>Control de agenda</small>
-        </div>
-        <div className="metric-card">
-          <span>Recetas emitidas</span>
-          <strong>126</strong>
-          <small>Firma medica</small>
-        </div>
-        <div className="metric-card">
-          <span>Pacientes activos</span>
-          <strong>342</strong>
-          <small>Seguimiento vivo</small>
-        </div>
+        <MetricCard icon={UserCheck} label="Presentismo" value="88%" hint="Control de agenda" />
+        <MetricCard icon={FileText} tone="accent" label="Recetas emitidas" value="126" hint="Firma medica" />
+        <MetricCard icon={Users} tone="copper" label="Pacientes activos" value="342" hint="Seguimiento vivo" />
       </div>
 
       <section className="detail-panel">

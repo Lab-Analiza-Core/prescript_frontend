@@ -1,3 +1,4 @@
+import { Gift, PackageCheck, ShoppingCart } from "lucide-react";
 import { Link, useOutletContext } from "react-router-dom";
 
 import { RewardCard } from "../components/RewardCard";
@@ -25,7 +26,7 @@ function Banner({ banner }) {
 
 // Inicio del canje: banners, carruseles configurados en Interactive Core y accesos a categorías.
 export function LoyaltyHome() {
-  const { locale, summary } = useOutletContext();
+  const { locale, openCart, summary } = useOutletContext();
   const home = useApiResource(getHome, "home");
   const { banners = [], carousels = [], categories = [] } = home.data || {};
   const visibleCarousels = carousels.filter((carousel) => carousel.rewards?.length);
@@ -35,6 +36,28 @@ export function LoyaltyHome() {
 
   return (
     <div className="page-stack">
+      {/* Guía corta: los tres pasos del canje, cada uno lleva a su pantalla. */}
+      <ol className="loyalty-howto" aria-label="Cómo canjear tus puntos">
+        <li>
+          <Link to="/app/canje/catalogo">
+            <span className="loyalty-howto-icon" aria-hidden="true"><Gift size={20} /></span>
+            <span><strong>1. Elige tu premio</strong><small>Busca en el catálogo lo que te alcanza.</small></span>
+          </Link>
+        </li>
+        <li>
+          <button onClick={openCart} type="button">
+            <span className="loyalty-howto-icon" aria-hidden="true"><ShoppingCart size={20} /></span>
+            <span><strong>2. Confirma en el carrito</strong><small>Ábrelo con el botón flotante y elige dónde lo recibes.</small></span>
+          </button>
+        </li>
+        <li>
+          <Link to="/app/canje/solicitudes">
+            <span className="loyalty-howto-icon" aria-hidden="true"><PackageCheck size={20} /></span>
+            <span><strong>3. Recíbelo</strong><small>Sigue el avance en Mis solicitudes.</small></span>
+          </Link>
+        </li>
+      </ol>
+
       {banners.length ? (
         <RewardCarousel title="Destacados">
           {banners.map((banner) => (

@@ -21,7 +21,8 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-active-bg: var(--sidebar-active-bg);
   --color-sidebar-active-text: var(--sidebar-active-text);
-  --radius-prescript: 8px;
+  --radius-prescript: 6px;
+  --radius-prescript-card: 6px;
   --shadow-prescript: 0 18px 42px rgba(20, 36, 42, 0.1);
   --shadow-prescript-paper: 0 22px 54px rgba(20, 36, 42, 0.14);
   --font-prescript-display: "Cambria", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
@@ -68,7 +69,13 @@
   --btn-danger-text: #ffffff;
   --shadow: 0 18px 42px rgba(20, 36, 42, 0.1);
   --paper-shadow: 0 22px 54px rgba(20, 36, 42, 0.14);
-  --radius: 8px;
+  --radius: 6px;
+  --radius-card: 6px;
+  /* Estilo revista médica: la tarjeta se separa con filetes, no con sombras grandes. */
+  --card-shadow: 0 1px 0 rgba(20, 36, 42, 0.04), 0 4px 14px rgba(20, 36, 42, 0.04);
+  --card-shadow-hover: 0 1px 0 rgba(20, 36, 42, 0.05), 0 10px 26px rgba(20, 36, 42, 0.08);
+  /* Filete grueso de las secciones y tablas (como en una revista). */
+  --rule: color-mix(in srgb, var(--primary-dark) 88%, var(--ink));
   --display-font: "Cambria", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   font-family:
     "Aptos", "Segoe UI", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
@@ -433,7 +440,7 @@ label {
 .input-shell,
 .search-shell,
 .toolbar {
-  @apply flex min-w-0 items-center gap-2.5 rounded-prescript border border-prescript-line bg-prescript-surface/85 px-3 text-prescript-muted;
+  @apply flex min-w-0 items-center gap-2.5 rounded-prescript border border-prescript-line bg-prescript-surface px-3 text-prescript-muted transition-[border-color,box-shadow] duration-150;
 }
 
 .phone-input-group {
@@ -520,7 +527,7 @@ textarea:focus {
 }
 
 .primary-action {
-  @apply min-h-11 whitespace-nowrap bg-gradient-to-br from-[var(--btn-primary-bg)] to-prescript-primary-dark px-4 font-[750] text-[color:var(--btn-primary-text)] shadow-[0_10px_22px_color-mix(in_srgb,var(--primary)_18%,transparent)];
+  @apply min-h-11 whitespace-nowrap bg-[var(--btn-primary-bg)] px-4 font-[750] text-[color:var(--btn-primary-text)] shadow-[0_6px_16px_color-mix(in_srgb,var(--primary)_16%,transparent)] transition-[background-color,box-shadow] duration-150;
 }
 
 .primary-action:hover {
@@ -533,7 +540,7 @@ textarea:focus {
 }
 
 .secondary-action {
-  @apply min-h-[42px] whitespace-nowrap border border-prescript-line bg-[var(--btn-secondary-bg)] px-3.5 font-bold text-[color:var(--btn-secondary-text)];
+  @apply min-h-[42px] whitespace-nowrap border border-prescript-line bg-[var(--btn-secondary-bg)] px-3.5 font-bold text-[color:var(--btn-secondary-text)] transition-[border-color,color,background-color] duration-150;
 }
 
 .secondary-action:hover,
@@ -616,34 +623,32 @@ textarea:focus {
 }
 
 .side-link {
-  @apply min-h-[58px] w-full justify-start border border-white/10 bg-prescript-surface/5 px-2.5 py-[9px] text-left font-bold text-sidebar-text;
+  @apply min-h-12 w-full justify-start rounded-[12px] border border-transparent bg-transparent px-2 py-1.5 text-left font-semibold text-sidebar-text/85;
   transition:
-    transform 160ms ease,
     background 160ms ease,
     border-color 160ms ease,
     color 160ms ease;
 }
 
 .side-icon {
-  @apply grid size-[38px] place-items-center rounded-full border border-sidebar-accent/25 bg-prescript-surface/10 text-sidebar-accent;
+  @apply grid size-9 flex-none place-items-center rounded-[10px] bg-prescript-surface/10 text-sidebar-accent transition-colors duration-150;
 }
 
 .side-link span:last-child {
   @apply leading-tight [overflow-wrap:anywhere];
 }
 
-.side-link:hover,
-.side-link.active {
-  @apply translate-x-[3px] border-sidebar-accent/50 bg-sidebar-active-bg text-sidebar-active-text;
+/* Pasar el cursor solo aclara la fila; la opción activa es la única con fondo claro. */
+.side-link:hover {
+  @apply bg-prescript-surface/10 text-sidebar-text;
 }
 
-.side-link:hover .side-icon,
+.side-link.active {
+  @apply bg-sidebar-active-bg font-bold text-sidebar-active-text shadow-[0_8px_20px_rgba(3,10,18,0.18)];
+}
+
 .side-link.active .side-icon {
-  @apply border-prescript-primary bg-prescript-primary text-white;
-}
-
-.side-link.active {
-  @apply shadow-[0_14px_28px_rgba(3,10,18,0.2)];
+  @apply bg-prescript-primary text-white;
 }
 
 .sidebar-footer {
@@ -682,10 +687,6 @@ textarea:focus {
     @apply justify-center px-0;
   }
 
-  .is-compact .side-link:hover,
-  .is-compact .side-link.active {
-    @apply translate-x-0;
-  }
 }
 
 @media (max-width: 980px) {
@@ -695,7 +696,7 @@ textarea:focus {
 }
 
 .topbar {
-  @apply sticky top-0 z-[5] grid min-h-[68px] items-center gap-3.5 border-b border-prescript-line bg-prescript-surface/90 px-6 py-3 backdrop-blur;
+  @apply sticky top-0 z-[5] grid min-h-[68px] items-center gap-3.5 border-b border-prescript-line/70 bg-prescript-surface/85 px-6 py-3 backdrop-blur;
   grid-template-columns: minmax(220px, 1fr) auto auto auto;
 }
 
@@ -923,15 +924,15 @@ textarea:focus {
 }
 
 .content-area {
-  @apply p-7;
+  @apply p-7 pb-10;
 }
 
 .page-stack {
-  @apply grid gap-[18px];
+  @apply grid gap-5;
 }
 
 .page-header {
-  @apply flex items-start justify-between gap-4 pb-1;
+  @apply flex items-start justify-between gap-4 border-b border-prescript-line pb-4;
 }
 
 .page-header p {
@@ -957,17 +958,18 @@ textarea:focus {
 .medicine-card,
 .editor-shell,
 .prescription-paper {
-  @apply rounded-prescript border border-prescript-line bg-prescript-surface;
+  @apply rounded-prescript-card border border-prescript-line/70 bg-prescript-surface;
+  border-top: 2px solid var(--rule);
+  box-shadow: var(--card-shadow);
 }
 
 .metric-card,
 .medicine-card,
 .prescription-paper {
-  @apply relative overflow-hidden p-[18px] shadow-[0_12px_28px_rgba(20,36,42,0.07)];
+  @apply relative overflow-hidden p-5;
 }
 
-.metric-card::before,
-.medicine-card::before,
+/* La receta conserva su barra lateral de papel; las tarjetas de datos no la llevan. */
 .prescription-paper::before {
   content: "";
   @apply absolute w-[5px];
@@ -975,23 +977,60 @@ textarea:focus {
   background: linear-gradient(var(--primary), var(--copper));
 }
 
-.metric-card strong {
-  @apply mt-2 block font-serif text-[28px] text-prescript-primary-dark;
+.metric-card {
+  @apply grid content-start gap-1 transition-shadow duration-150;
 }
 
+.metric-card:hover {
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* Etiqueta en versalitas, como los rótulos de una revista. */
+.metric-card > span:not(.metric-icon) {
+  @apply pr-10 text-[11px] font-bold uppercase tracking-[0.14em] text-prescript-muted;
+}
+
+/* Cifra grande en la serif de Prescript; lining-nums evita que el 0 parezca una O. */
+.metric-card strong {
+  @apply mt-1.5 block font-prescript-display text-[34px] font-bold leading-none text-prescript-primary-dark;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Pie de cifra en cursiva, como el pie de una figura. */
 .metric-card small {
-  @apply mt-2 block text-xs font-extrabold uppercase text-prescript-muted;
+  @apply mt-2 block border-t border-prescript-line/70 pt-2 font-prescript-display text-[13.5px] italic text-prescript-muted;
+}
+
+/* Ícono de trazo fino, sin recuadro, arriba a la derecha. */
+.metric-icon {
+  @apply absolute right-4 top-4 text-prescript-primary opacity-80;
+}
+
+.metric-card.is-warning .metric-icon {
+  @apply text-prescript-warning;
+}
+
+.metric-card.is-danger .metric-icon {
+  @apply text-prescript-danger;
+}
+
+.metric-card.is-accent .metric-icon {
+  @apply text-prescript-accent;
+}
+
+.metric-card.is-copper .metric-icon {
+  @apply text-prescript-copper;
 }
 
 .list-panel,
 .table-panel,
 .editor-shell {
-  @apply overflow-hidden shadow-[0_12px_30px_rgba(20,36,42,0.06)];
+  @apply overflow-hidden;
 }
 
 .appointment-row,
 .table-row {
-  @apply grid items-center gap-3 border-b border-prescript-line px-4 py-3.5;
+  @apply grid items-center gap-3 border-b border-prescript-line/60 px-5 py-3.5 transition-colors duration-100;
 }
 
 .appointment-row:hover,
@@ -1021,7 +1060,7 @@ textarea:focus {
 
 .appointment-calendar-header,
 .appointment-history-header {
-  @apply flex items-center justify-between gap-3 border-b border-prescript-line px-5 py-4;
+  @apply flex items-center justify-between gap-3 border-b border-prescript-line/60 px-5 py-4;
 }
 
 .appointment-calendar-header h2,
@@ -1039,7 +1078,7 @@ textarea:focus {
 }
 
 .calendar-weekday {
-  @apply bg-prescript-muted-surface px-2 py-2 text-center text-xs font-black uppercase text-prescript-muted;
+  @apply bg-prescript-surface px-2 py-2.5 text-center text-[11px] font-bold uppercase tracking-[0.14em] text-prescript-muted;
 }
 
 .calendar-day {
@@ -1055,7 +1094,7 @@ textarea:focus {
 }
 
 .calendar-day > span {
-  @apply inline-grid size-7 place-items-center rounded-full text-sm font-black;
+  @apply inline-grid size-7 place-items-center rounded-full text-sm font-bold;
 }
 
 .calendar-day strong {
@@ -1419,7 +1458,7 @@ textarea:focus {
 }
 
 .empty-state {
-  @apply px-4 py-[22px] text-center font-[750] text-prescript-muted;
+  @apply px-4 py-10 text-center font-prescript-display text-[17px] italic text-prescript-muted;
 }
 
 .preclinic-page {
@@ -1542,7 +1581,8 @@ textarea:focus {
 }
 
 .table-head {
-  @apply bg-prescript-muted-surface text-[13px] font-extrabold text-prescript-muted;
+  @apply bg-transparent text-[11px] font-bold uppercase tracking-[0.12em] text-prescript-muted;
+  border-bottom: 1px solid var(--rule);
 }
 
 .tabs-row {
@@ -1550,11 +1590,15 @@ textarea:focus {
 }
 
 .tab {
-  @apply min-h-[38px] border border-prescript-line bg-prescript-surface px-3 font-[750] text-prescript-muted;
+  @apply min-h-[38px] rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 text-[13px] font-bold uppercase tracking-[0.08em] text-prescript-muted transition-colors duration-150;
+}
+
+.tab:hover {
+  @apply text-prescript-primary-dark;
 }
 
 .tab.active {
-  @apply border-prescript-primary/35 bg-prescript-primary/10 text-prescript-primary;
+  @apply border-b-[color:var(--rule)] text-prescript-primary-dark;
 }
 
 .two-column {
@@ -1562,7 +1606,7 @@ textarea:focus {
 }
 
 .detail-panel {
-  @apply p-[18px] shadow-[0_12px_30px_rgba(20,36,42,0.06)];
+  @apply p-5;
 }
 
 .patient-summary-grid {
@@ -1632,7 +1676,7 @@ dd {
 }
 
 .medicine-card {
-  @apply grid min-h-[136px] content-start gap-2 py-3.5 pl-5 pr-3.5 shadow-[0_12px_28px_rgba(20,36,42,0.06)];
+  @apply grid min-h-[136px] content-start gap-2 p-4 transition-shadow duration-150;
 }
 
 .star-button {
@@ -1718,6 +1762,8 @@ dd {
 
 .form-modal label {
   gap: 9px;
+  /* Si el campo vecino tiene una nota debajo, este no se estira: queda arriba con su altura. */
+  align-content: start;
 }
 
 .form-modal label > span:first-child {
@@ -2383,13 +2429,20 @@ dd {
   --role: var(--accent);
 }
 
-.user-row.role-admin { --role: var(--primary-dark); }
-.user-row.role-country_manager { --role: var(--warning); }
-.user-row.role-doctor { --role: var(--primary); }
-.user-row.role-nurse { --role: var(--copper); }
-.user-row.role-secretary { --role: var(--accent); }
-.user-row.role-org_admin { --role: color-mix(in srgb, var(--accent) 55%, var(--copper)); }
-.user-row.role-patient { --role: var(--muted); }
+.user-row.role-admin,
+.role-badge.role-admin { --role: var(--primary-dark); }
+.user-row.role-country_manager,
+.role-badge.role-country_manager { --role: var(--warning); }
+.user-row.role-doctor,
+.role-badge.role-doctor { --role: var(--primary); }
+.user-row.role-nurse,
+.role-badge.role-nurse { --role: var(--copper); }
+.user-row.role-secretary,
+.role-badge.role-secretary { --role: var(--accent); }
+.user-row.role-org_admin,
+.role-badge.role-org_admin { --role: color-mix(in srgb, var(--accent) 55%, var(--copper)); }
+.user-row.role-patient,
+.role-badge.role-patient { --role: var(--muted); }
 
 .user-table .table-head {
   @apply text-xs uppercase tracking-wide;
@@ -3320,11 +3373,12 @@ dd {
 
 /* Paneles de administracion */
 .admin-tabs {
-  @apply flex flex-wrap gap-1.5 border-b border-prescript-line;
+  @apply flex flex-wrap gap-1 border-b border-prescript-line;
 }
 
+/* Pestañas como el índice de una revista: versalitas y filete debajo de la activa. */
 .admin-tab {
-  @apply -mb-px inline-flex cursor-pointer items-center gap-2 rounded-t-prescript border border-transparent bg-transparent px-4 py-2.5 text-sm font-extrabold text-prescript-muted;
+  @apply -mb-px inline-flex cursor-pointer items-center gap-2 rounded-none border-0 border-b-2 border-transparent bg-transparent px-3.5 py-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-prescript-muted transition-colors duration-150;
 }
 
 .admin-tab:hover {
@@ -3332,7 +3386,7 @@ dd {
 }
 
 .admin-tab.active {
-  @apply border-prescript-line border-b-prescript-surface bg-prescript-surface text-prescript-primary-dark;
+  @apply border-b-[color:var(--rule)] text-prescript-primary-dark;
 }
 
 .workspace-panel {
@@ -3472,7 +3526,8 @@ dd {
 }
 
 .form-notice {
-  @apply m-0 flex items-start gap-2.5 rounded-prescript border border-prescript-warning/30 bg-prescript-warning/10 px-3 py-2.5 text-prescript-warning;
+  @apply m-0 flex items-start gap-2.5 rounded-prescript border border-prescript-warning/20 bg-prescript-warning/5 px-4 py-3 text-prescript-warning;
+  border-left: 3px solid var(--warning);
 }
 
 .form-notice svg {
@@ -3982,4 +4037,198 @@ dd {
 
 .inline-form .search-select-trigger {
   @apply min-h-[42px];
+}
+
+/* ── Directorios: tarjetas o lista (como en Interactive Core), con el estilo editorial ── */
+
+.view-toggle {
+  @apply inline-flex flex-none items-center gap-0.5 rounded-prescript border border-prescript-line bg-prescript-muted-surface/60 p-0.5;
+}
+
+.view-toggle button {
+  @apply inline-flex min-h-[36px] items-center gap-1.5 rounded-[4px] border-0 bg-transparent px-3 text-[13px] font-bold text-prescript-muted transition-colors duration-150;
+}
+
+.view-toggle button:hover {
+  @apply text-prescript-primary-dark;
+}
+
+.view-toggle button.active {
+  @apply bg-prescript-surface text-prescript-primary-dark shadow-[0_1px_3px_rgba(20,36,42,0.12)];
+}
+
+.entity-grid {
+  @apply grid gap-4;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.entity-card {
+  --entity-tone: var(--primary);
+  @apply relative flex min-w-0 flex-col overflow-hidden rounded-prescript-card border border-prescript-line/70 bg-prescript-surface transition-[box-shadow,transform] duration-150;
+  border-top: 3px solid var(--entity-tone);
+  box-shadow: var(--card-shadow);
+}
+
+.entity-card:hover {
+  @apply -translate-y-0.5;
+  box-shadow: var(--card-shadow-hover);
+}
+
+.entity-card.is-inactive {
+  --entity-tone: var(--line-strong);
+}
+
+.entity-card.is-inactive .entity-card-head,
+.entity-card.is-inactive .entity-card-body {
+  @apply opacity-70;
+}
+
+.entity-card.tone-accent { --entity-tone: var(--accent); }
+.entity-card.tone-copper { --entity-tone: var(--copper); }
+.entity-card.tone-warning { --entity-tone: var(--warning); }
+.entity-card.tone-danger { --entity-tone: var(--danger); }
+.entity-card.tone-dark { --entity-tone: var(--primary-dark); }
+.entity-card.tone-muted { --entity-tone: var(--muted); }
+
+.entity-card-head {
+  @apply flex items-start gap-3.5 px-5 pt-4;
+}
+
+.entity-avatar {
+  @apply grid size-12 flex-none place-items-center rounded-full font-prescript-display text-[17px] font-bold;
+  background: color-mix(in srgb, var(--entity-tone) 12%, var(--surface));
+  color: color-mix(in srgb, var(--entity-tone) 85%, var(--ink));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--entity-tone) 28%, transparent);
+}
+
+.entity-card-heading {
+  @apply grid min-w-0 flex-1 gap-0.5;
+}
+
+.entity-card-title {
+  @apply block max-w-full truncate border-0 bg-transparent p-0 text-left font-prescript-display text-[18px] font-bold leading-snug text-prescript-ink no-underline;
+}
+
+a.entity-card-title:hover,
+button.entity-card-title:hover {
+  @apply text-prescript-primary underline underline-offset-2;
+}
+
+.entity-card-heading > small {
+  @apply truncate text-[13px] text-prescript-muted;
+}
+
+.entity-card-tags {
+  @apply mt-1.5 flex min-w-0 flex-wrap gap-1.5;
+}
+
+.entity-card-body {
+  @apply mt-3 grid flex-1 content-start gap-2 border-t border-prescript-line/60 px-5 py-3.5;
+}
+
+.entity-line {
+  @apply m-0 flex min-w-0 items-center gap-2 text-sm text-prescript-ink;
+}
+
+.entity-line svg {
+  @apply flex-none text-prescript-primary opacity-80;
+}
+
+.entity-line span {
+  @apply min-w-0 truncate;
+}
+
+.entity-line.is-muted {
+  @apply text-prescript-muted;
+}
+
+.entity-line.is-muted span {
+  @apply italic;
+}
+
+.entity-card-foot {
+  @apply flex min-h-[52px] items-center justify-between gap-2 border-t border-prescript-line/60 bg-prescript-muted-surface/40 py-2 pl-5 pr-2.5;
+}
+
+.entity-card-actions {
+  @apply flex flex-none items-center gap-1;
+}
+
+.entity-card-actions .icon-button {
+  @apply size-9 border-transparent bg-transparent;
+}
+
+.entity-card-actions .icon-button:hover {
+  @apply border-prescript-line bg-prescript-surface;
+}
+
+.entity-status {
+  --tone: var(--muted);
+  @apply inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold;
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: color-mix(in srgb, var(--tone) 85%, var(--ink));
+}
+
+.entity-status::before {
+  content: "";
+  @apply size-1.5 rounded-full;
+  background: currentColor;
+}
+
+.entity-status.tone-success { --tone: var(--success); }
+.entity-status.tone-warning { --tone: var(--warning); }
+.entity-status.tone-danger { --tone: var(--danger); }
+.entity-status.tone-info { --tone: var(--accent); }
+.entity-status.tone-progress { --tone: var(--primary); }
+
+/* Paneles con estilo propio: mismo filete y sombra que las tarjetas. */
+.user-control-panel,
+.history-card,
+.terms-detail {
+  @apply rounded-prescript-card border-prescript-line/70;
+  border-top: 2px solid var(--rule);
+  box-shadow: var(--card-shadow);
+}
+
+.user-filters,
+.patient-filters {
+  @apply bg-prescript-muted-surface/30;
+}
+
+@media (max-width: 720px) {
+  .entity-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .view-toggle {
+    @apply w-full;
+  }
+
+  .view-toggle button {
+    @apply flex-1 justify-center;
+  }
+}
+
+.directory-cards {
+  @apply grid gap-4;
+}
+
+/* Sin registros en vista de tarjetas: aviso dentro de un panel, igual que en la lista. */
+.directory-cards > .empty-state {
+  @apply rounded-prescript-card border border-dashed border-prescript-line bg-prescript-surface/70;
+}
+
+.directory-cards > .pagination {
+  @apply rounded-prescript-card border border-prescript-line/70 bg-prescript-surface;
+}
+
+.user-cards {
+  @apply p-5;
+}
+
+@media (max-width: 720px) {
+  .user-cards {
+    @apply p-3;
+  }
 }

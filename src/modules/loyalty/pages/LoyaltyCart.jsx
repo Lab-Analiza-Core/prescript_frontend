@@ -1,9 +1,9 @@
-import { Gift, Trash2 } from "lucide-react";
+import { ArrowLeft, Gift, ShoppingCart, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 
 import { QuantityStepper } from "../components/LoyaltyParts";
-import { cartPayload, describeAttributes, formatPoints, newIdempotencyKey } from "../loyaltyUtils";
+import { BLOCKED_MESSAGES, cartPayload, describeAttributes, formatPoints, newIdempotencyKey, toNumber } from "../loyaltyUtils";
 import { createRequest, listDoctors, validateCart } from "../services/loyaltyService";
 import { SearchSelect } from "../../../shared/components/SearchSelect";
 import { useToast } from "../../../shared/context/useToast";
@@ -46,8 +46,16 @@ export function LoyaltyCart() {
 
   if (!cart.items.length) {
     return (
-      <div className="empty-state">
-        Tu carrito está vacío. <Link to="/app/canje/catalogo">Ver el catálogo</Link>
+      <div className="loyalty-empty">
+        <span className="loyalty-empty-icon" aria-hidden="true">
+          <ShoppingCart size={30} />
+        </span>
+        <h2>Tu carrito está vacío</h2>
+        <p>Elige premios del catálogo; aquí verás cuántos puntos usas y cuántos te quedan.</p>
+        <Link className="primary-action" to="/app/canje/catalogo">
+          <Gift size={18} aria-hidden="true" />
+          Ver el catálogo
+        </Link>
       </div>
     );
   }
@@ -55,6 +63,12 @@ export function LoyaltyCart() {
   const isChecked = check.key === itemsKey;
   const result = isChecked ? check.data : null;
   const canConfirm = Boolean(result?.can_confirm && selectedDoctor && summary.can_redeem && !isSending);
+  // Barra del saldo: cuánto de lo disponible usa este carrito (se pinta en rojo si se pasa).
+  const available = Math.max(0, toNumber(summary.points?.projected));
+  const usedPoints = result ? toNumber(result.points_total) : cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const usedPercent = available ? Math.min(100, Math.round((usedPoints / available) * 100)) : 100;
+  const overBudget = usedPoints > available;
+  const step = !result ? 1 : !selectedDoctor ? 2 : 3;
 
   const confirm = async () => {
     const attemptKey = `${itemsKey}|${selectedDoctor}|${notes}`;
@@ -74,6 +88,19 @@ export function LoyaltyCart() {
   };
 
   return (
+    <div className="page-stack">
+    <Link className="link-action loyalty-back" to="/app/canje/catalogo">
+      <ArrowLeft size={15} aria-hidden="true" />
+      Seguir viendo premios
+    </Link>
+    <ol className="loyalty-cart-steps" aria-label="Pasos para pedir">
+      {["Revisa tus premios", "Elige dónde recibirlos", "Confirma la solicitud"].map((label, index) => (
+        <li className={index + 1 < step ? "is-done" : index + 1 === step ? "is-current" : ""} key={label}>
+          <span>{index + 1}</span>
+          {label}
+        </li>
+      ))}
+    </ol>
     <div className="loyalty-cart">
       <section aria-label="Premios del carrito" className="table-panel loyalty-cart-lines">
         {cart.items.map((item, index) => (
@@ -96,6 +123,19 @@ export function LoyaltyCart() {
       </section>
 
       <aside aria-label="Confirmar solicitud" className="detail-panel loyalty-cart-summary">
+        <div className={overBudget ? "loyalty-budget is-over" : "loyalty-budget"}>
+          <div className="loyalty-budget-head">
+            <span>Usas de tus puntos disponibles</span>
+            <strong>{usedPercent}%</strong>
+          </div>
+          <span className="loyalty-progress-track" role="presentation">
+            <span className="loyalty-progress-fill" style={{ width: `${usedPercent}%` }} />
+          </span>
+          <small>
+            {formatPoints(usedPoints, locale)} de {formatPoints(available, locale)} pts
+            {overBudget ? " · te pasas, quita algún premio" : ""}
+          </small>
+        </div>
         <dl>
           <div>
             <dt>Total</dt>
@@ -135,10 +175,17 @@ export function LoyaltyCart() {
         <button className="primary-action" disabled={!canConfirm} onClick={confirm} type="button">
           {isSending ? "Enviando" : "Confirmar solicitud"}
         </button>
+        {/* Si no se puede confirmar, se dice por qué junto al botón (no solo en el aviso de arriba). */}
+        {!summary.can_redeem ? (
+          <p className="loyalty-progress-note tone-warning">{BLOCKED_MESSAGES[summary.blocked_reason] || "Por ahora no puedes confirmar solicitudes."}</p>
+        ) : !selectedDoctor ? (
+          <p className="loyalty-hint">Elige el consultorio para poder confirmar.</p>
+        ) : null}
         <small className="loyalty-hint">
           Los puntos quedan reservados al confirmar y se descuentan de tu saldo cuando Fidelización prepara el premio.
         </small>
       </aside>
+    </div>
     </div>
   );
 }
