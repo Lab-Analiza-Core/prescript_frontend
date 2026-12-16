@@ -23,6 +23,7 @@ import { AffiliationCombobox } from "../components/AffiliationCombobox";
 import { PasswordInput } from "../components/PasswordInput";
 import { useCurrentTerms } from "../hooks/useCurrentTerms";
 import { TermsAcceptance } from "../components/TermsAcceptance";
+import { BrandMark } from "../../../shared/components/BrandMark";
 
 const RESEND_SECONDS = 60;
 const MODE_MANUAL_REVIEW = "manual_review";
@@ -179,7 +180,7 @@ export function AffiliatedRegistration() {
     return (
       <main className="auth-screen">
         <section className="auth-panel auth-panel-wide" aria-label="Solicitud en revision">
-          <div className="brand-mark">P</div>
+          <BrandMark className="brand-mark" size={54} />
           <div className="pending-state">
             <CheckCircle2 size={34} aria-hidden="true" />
             <h1>Solicitud en revision</h1>
@@ -200,7 +201,7 @@ export function AffiliatedRegistration() {
   return (
     <main className="auth-screen">
       <section className="auth-panel auth-panel-wide" aria-label="Registro de afiliado a Interactive Core">
-        <div className="brand-mark">P</div>
+        <BrandMark className="brand-mark" size={54} />
         <div className="auth-heading">
           <p>Prescript</p>
           <h1>Afiliado a Interactive Core</h1>

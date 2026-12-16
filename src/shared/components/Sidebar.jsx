@@ -1,8 +1,9 @@
-import { PanelLeftClose, PanelLeftOpen, Stethoscope } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 import { getVisibleNavigation } from "../../config/accessConfig";
 import { useTheme } from "../context/useTheme";
+import { BrandMark } from "./BrandMark";
 
 // `isCompact`: solo íconos (escritorio). El nombre de cada opción queda en el title y en aria-label.
 export function Sidebar({ isCompact = false, isGlobalAdmin = false, onNavigate, onToggleCompact, role }) {
@@ -16,9 +17,7 @@ export function Sidebar({ isCompact = false, isGlobalAdmin = false, onNavigate, 
           <img className="sidebar-logo" src={logo} alt="Prescript" />
         ) : (
           <>
-            <div className="brand-symbol">
-              <Stethoscope size={20} aria-hidden="true" />
-            </div>
+            <BrandMark className="brand-symbol" size={42} />
             <div className="sidebar-brand-text">
               <strong>Prescript</strong>
               <span>Bitacora clinica</span>

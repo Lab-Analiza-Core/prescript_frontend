@@ -3,7 +3,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 
-import { RequestProgress, StatusBadge } from "../components/LoyaltyParts";
+import { ProductImage, RequestProgress, StatusBadge } from "../components/LoyaltyParts";
 import { ReceiptForm } from "../components/ReceiptForm";
 import { RECEIPT_OPTIONS, describeAttributes, formatDate, formatPoints, getStatus } from "../loyaltyUtils";
 import { cancelRequest, confirmReceipt, getRequest } from "../services/loyaltyService";
@@ -93,8 +93,13 @@ export function RequestDetail() {
         <ul className="loyalty-items">
           {(data.items || []).map((item, index) => (
             <li key={`${item.reward_name}-${index}`}>
-              <strong>{item.reward_name}</strong>
-              {describeAttributes(item.attributes) ? <small>{describeAttributes(item.attributes)}</small> : null}
+              <span className="loyalty-cart-thumb">
+                <ProductImage src={item.image_url} />
+              </span>
+              <div className="loyalty-item-copy">
+                <strong>{item.reward_name}</strong>
+                {describeAttributes(item.attributes) ? <small>{describeAttributes(item.attributes)}</small> : null}
+              </div>
               <span>
                 {item.quantity_included ?? item.quantity_requested} de {item.quantity_requested}
                 {isGift ? "" : ` · ${formatPoints(item.points_total, locale)} pts`}

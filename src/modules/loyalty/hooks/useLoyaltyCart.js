@@ -55,11 +55,30 @@ export function useLoyaltyCart(userId) {
 
   const clear = useCallback(() => setItems([]), []);
 
+  // Pone al día la imagen guardada de cada línea con la que devuelve Interactive Core al validar el carrito
+  // (una línea agregada antes de que el premio tuviera foto se quedaría con el ícono para siempre).
+  const syncImages = useCallback((lines = []) => {
+    const fresh = new Map(
+      (lines || []).filter((line) => line && !line.error && line.reward_id != null).map((line) => [line.reward_id, line.image_url || null]),
+    );
+    if (!fresh.size) return;
+    setItems((current) => {
+      let changed = false;
+      const next = current.map((item) => {
+        if (!fresh.has(item.reward_id) || fresh.get(item.reward_id) === (item.image_url || null)) return item;
+        changed = true;
+        return { ...item, image_url: fresh.get(item.reward_id) };
+      });
+      return changed ? next : current;
+    });
+  }, []);
+
   return {
     add,
     clear,
     count: items.reduce((sum, item) => sum + item.quantity, 0),
     items,
     setQuantity,
+    syncImages,
   };
 }

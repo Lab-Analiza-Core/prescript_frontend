@@ -23,8 +23,8 @@
   --color-sidebar-active-text: var(--sidebar-active-text);
   --radius-prescript: 6px;
   --radius-prescript-card: 6px;
-  --shadow-prescript: 0 18px 42px rgba(20, 36, 42, 0.1);
-  --shadow-prescript-paper: 0 22px 54px rgba(20, 36, 42, 0.14);
+  --shadow-prescript: 0 18px 42px rgba(20, 37, 58, 0.1);
+  --shadow-prescript-paper: 0 22px 54px rgba(20, 37, 58, 0.14);
   --font-prescript-display: "Cambria", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   --font-prescript-sans: "Aptos", "Segoe UI", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --animate-toast-progress: toast-progress 4000ms linear forwards;
@@ -41,39 +41,48 @@
 }
 
 :root {
-  --bg: #edf2ee;
-  --surface: #fffefa;
+  /* Paleta de fabrica: colores de Analiza (azul #0d4f7c, gris #5f686e; el rojo de la gota solo en el
+     detalle del logo). Debe coincidir con TOKEN_DEFINITIONS de theme_service.py en el backend. */
+  --bg: #eef2f6;
+  --surface: #ffffff;
   --surface-muted: color-mix(in srgb, var(--bg) 95%, var(--ink));
-  --paper: #fff8e8;
-  --ink: #14242a;
-  --muted: #4f5d59;
-  --line: #cbd8d2;
+  /* Fondo "papel" (imagenes de premios, hoja de receta): tinte leve del color principal, para que
+     armonice con la paleta de fabrica y con la de cada organizacion. */
+  --paper: color-mix(in srgb, var(--primary) 5%, var(--surface));
+  --ink: #14253a;
+  --muted: #5f686e;
+  --line: #d3dce5;
   --line-strong: color-mix(in srgb, var(--line) 75%, var(--ink));
-  --primary: #0f6b64;
-  --primary-dark: #093f43;
-  --accent: #365c9d;
-  --copper: #a85f37;
-  --warning: #7a4f12;
-  --danger: #a7352b;
+  --primary: #0d4f7c;
+  --primary-dark: #093a5c;
+  --accent: #2e6a9e;
+  /* Segundo tono decorativo (antes cobre; el nombre se conserva en clases y props "copper"):
+     azul pizarra del acento con el gris de texto. Sale del tema, asi no mete un color ajeno a la marca. */
+  --copper: color-mix(in srgb, var(--accent) 55%, var(--muted));
+  /* Trazo cruzado del monograma ℞. Valor de fabrica del color "Detalle del logo" del tema;
+     applyTheme lo cambia por el de cada organizacion (theme.js, brandMarkAccent). */
+  --brand-accent: #f58a8d;
+  --warning: #8f5200;
+  --danger: #b42318;
   --success: #166534;
-  --sidebar-bg: #132b2e;
-  --sidebar-text: #edf7f3;
+  --sidebar-bg: #0b2e4a;
+  --sidebar-text: #eaf1f7;
   --sidebar-accent: color-mix(in srgb, var(--primary) 35%, var(--sidebar-text));
-  --sidebar-active-bg: #f4faf7;
-  --sidebar-active-text: #093f43;
-  --btn-primary-bg: #0f6b64;
+  --sidebar-active-bg: #e3eef7;
+  --sidebar-active-text: #0d4f7c;
+  --btn-primary-bg: #0d4f7c;
   --btn-primary-text: #ffffff;
-  --btn-secondary-bg: #fffefa;
-  --btn-secondary-text: #14242a;
-  --btn-danger-bg: #a7352b;
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-text: #14253a;
+  --btn-danger-bg: #b42318;
   --btn-danger-text: #ffffff;
-  --shadow: 0 18px 42px rgba(20, 36, 42, 0.1);
-  --paper-shadow: 0 22px 54px rgba(20, 36, 42, 0.14);
+  --shadow: 0 18px 42px rgba(20, 37, 58, 0.1);
+  --paper-shadow: 0 22px 54px rgba(20, 37, 58, 0.14);
   --radius: 6px;
   --radius-card: 6px;
   /* Estilo revista médica: la tarjeta se separa con filetes, no con sombras grandes. */
-  --card-shadow: 0 1px 0 rgba(20, 36, 42, 0.04), 0 4px 14px rgba(20, 36, 42, 0.04);
-  --card-shadow-hover: 0 1px 0 rgba(20, 36, 42, 0.05), 0 10px 26px rgba(20, 36, 42, 0.08);
+  --card-shadow: 0 1px 0 rgba(20, 37, 58, 0.04), 0 4px 14px rgba(20, 37, 58, 0.04);
+  --card-shadow-hover: 0 1px 0 rgba(20, 37, 58, 0.05), 0 10px 26px rgba(20, 37, 58, 0.08);
   /* Filete grueso de las secciones y tablas (como en una revista). */
   --rule: color-mix(in srgb, var(--primary-dark) 88%, var(--ink));
   --display-font: "Cambria", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
@@ -153,7 +162,7 @@ a {
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   padding: clamp(14px, 5vw, 24px);
   background:
-    radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--copper) 15%, transparent), transparent 22%),
+    radial-gradient(circle at 16% 18%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 22%),
     radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 26%),
     var(--bg);
 }
@@ -171,7 +180,7 @@ a {
 }
 
 .auth-login-stage {
-  @apply relative z-[1] grid items-stretch overflow-hidden rounded-[18px] border border-prescript-line-strong/60 shadow-[0_26px_76px_rgba(20,36,42,0.16)];
+  @apply relative z-[1] grid items-stretch overflow-hidden rounded-[18px] border border-prescript-line-strong/60 shadow-[0_26px_76px_rgba(20,37,58,0.16)];
   grid-row: 1;
   width: min(720px, 100%);
   min-height: min(520px, calc(100dvh - 52px));
@@ -186,8 +195,8 @@ a {
   padding: clamp(22px, 4vw, 42px);
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--primary-dark) 96%, transparent), color-mix(in srgb, var(--sidebar-bg) 92%, transparent)),
-    radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--copper) 44%, transparent), transparent 28%),
-    radial-gradient(circle at 84% 78%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 30%);
+    radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--accent) 44%, transparent), transparent 28%),
+    radial-gradient(circle at 84% 78%, color-mix(in srgb, var(--primary) 32%, transparent), transparent 30%);
 }
 
 .login-identity::before {
@@ -202,6 +211,40 @@ a {
   background: none;
 }
 
+/* Panel de marca sin logo propio: monograma centrado. Va invertido (cuadro claro, trazos del color
+   del menu) para leerse sobre el panel oscuro con cualquier tema. */
+.login-identity.is-brand {
+  @apply content-center justify-items-center;
+}
+
+.login-identity-brand {
+  @apply relative z-[1] grid justify-items-center gap-3 text-center;
+}
+
+.login-identity-mark {
+  @apply size-[88px];
+}
+
+.login-identity-mark .brand-mark-bg {
+  fill: var(--sidebar-text);
+}
+
+.login-identity-mark .brand-mark-line {
+  stroke: var(--sidebar-bg);
+}
+
+.login-identity-mark .brand-mark-accent {
+  stroke: color-mix(in srgb, var(--brand-accent) 65%, var(--sidebar-bg));
+}
+
+.login-identity-brand strong {
+  @apply font-prescript-display text-[26px] font-semibold leading-none text-sidebar-text;
+}
+
+.login-identity-brand span {
+  @apply text-[13px] text-sidebar-text/70;
+}
+
 .auth-ledger {
   @apply fixed grid grid-flow-col items-center gap-2.5 text-xs font-extrabold text-prescript-ink/55;
   top: clamp(20px, 4vw, 46px);
@@ -211,7 +254,7 @@ a {
 }
 
 .auth-ledger span {
-  @apply border-b-2 border-prescript-copper/40 pb-1;
+  @apply border-b-2 border-prescript-primary/35 pb-1;
 }
 
 .loading-screen {
@@ -278,7 +321,7 @@ a {
   content: "";
   @apply absolute w-1 rounded-full;
   inset: 12px auto 12px 12px;
-  background: linear-gradient(var(--primary), var(--copper));
+  background: linear-gradient(var(--primary), var(--accent));
 }
 
 .login-auth-panel::before {
@@ -290,11 +333,7 @@ a {
 }
 
 .login-brand-title .brand-mark {
-  @apply size-9 text-base;
-  border-width: 2px;
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.18), transparent),
-    var(--primary);
+  @apply size-9;
 }
 
 .login-brand-title span {
@@ -305,16 +344,25 @@ a {
   @apply w-[min(560px,100%)];
 }
 
-.brand-mark,
-.brand-symbol {
-  @apply grid place-items-center text-prescript-surface;
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.16), transparent),
-    var(--primary);
+/* Monograma de Prescript (BrandMark.jsx): el cuadro y los trazos toman los colores del tema. */
+.brand-mark-svg {
+  @apply block shrink-0;
+}
+
+.brand-mark-bg {
+  fill: var(--primary);
+}
+
+.brand-mark-line {
+  stroke: var(--surface);
+}
+
+.brand-mark-accent {
+  stroke: var(--brand-accent);
 }
 
 .brand-mark {
-  @apply size-[54px] rounded-full border-[3px] border-double border-prescript-surface/80 font-prescript-display text-[22px] font-extrabold;
+  @apply size-[54px];
 }
 
 .auth-heading {
@@ -577,11 +625,11 @@ textarea:focus {
 }
 
 .sidebar-brand {
-  @apply flex items-center gap-3 border-b border-white/10 px-1.5 pb-4 pt-2;
+  @apply flex items-center gap-3 border-b border-sidebar-text/10 px-1.5 pb-4 pt-2;
 }
 
 .brand-symbol {
-  @apply size-[42px] rounded-full border border-prescript-surface/30 text-prescript-surface;
+  @apply size-[42px];
 }
 
 .sidebar-logo {
@@ -648,7 +696,7 @@ textarea:focus {
 }
 
 .side-link.active .side-icon {
-  @apply bg-prescript-primary text-white;
+  @apply bg-prescript-primary text-prescript-surface;
 }
 
 .sidebar-footer {
@@ -705,11 +753,11 @@ textarea:focus {
 }
 
 .global-search .search-shell {
-  @apply w-full max-w-none border-prescript-line-strong/60 bg-prescript-surface shadow-[0_5px_16px_rgba(20,36,42,0.05)] transition-[border-color,box-shadow,background-color] duration-150;
+  @apply w-full max-w-none border-prescript-line-strong/60 bg-prescript-surface shadow-[0_5px_16px_rgba(20,37,58,0.05)] transition-[border-color,box-shadow,background-color] duration-150;
 }
 
 .global-search .search-shell.active {
-  @apply border-prescript-primary bg-white shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_10%,transparent),0_12px_28px_rgba(20,36,42,0.10)];
+  @apply border-prescript-primary bg-prescript-surface shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_10%,transparent),0_12px_28px_rgba(20,37,58,0.10)];
 }
 
 .global-search .search-shell > svg:first-child {
@@ -717,7 +765,7 @@ textarea:focus {
 }
 
 .search-results-footer kbd {
-  @apply rounded border border-prescript-line-strong/60 bg-prescript-muted-surface/70 px-1.5 py-0.5 font-sans text-[10px] font-extrabold text-prescript-muted shadow-[0_1px_0_rgba(20,36,42,0.08)];
+  @apply rounded border border-prescript-line-strong/60 bg-prescript-muted-surface/70 px-1.5 py-0.5 font-sans text-[10px] font-extrabold text-prescript-muted shadow-[0_1px_0_rgba(20,37,58,0.08)];
 }
 
 .search-loader {
@@ -725,7 +773,7 @@ textarea:focus {
 }
 
 .search-results-popover {
-  @apply absolute left-0 top-[calc(100%+9px)] z-30 max-h-[min(620px,calc(100vh-100px))] overflow-auto rounded-[14px] border border-prescript-line-strong/70 p-2 shadow-[0_24px_64px_rgba(20,36,42,0.2)];
+  @apply absolute left-0 top-[calc(100%+9px)] z-30 max-h-[min(620px,calc(100vh-100px))] overflow-auto rounded-[14px] border border-prescript-line-strong/70 p-2 shadow-[0_24px_64px_rgba(20,37,58,0.2)];
   width: min(560px, calc(100vw - 32px));
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--primary) 5.5%, transparent), transparent 72px),
@@ -733,7 +781,7 @@ textarea:focus {
 }
 
 .search-guidance {
-  @apply flex items-center gap-3 rounded-[10px] border border-dashed border-prescript-line-strong/70 bg-white/65 p-4;
+  @apply flex items-center gap-3 rounded-[10px] border border-dashed border-prescript-line-strong/70 bg-prescript-surface/65 p-4;
 }
 
 .search-guidance-icon {
@@ -837,7 +885,7 @@ textarea:focus {
 }
 
 .context-chip {
-  @apply flex h-11 min-w-0 items-center gap-2 rounded-[12px] border bg-white/80 py-1.5 pl-1.5 pr-3 shadow-[0_5px_14px_rgba(20,36,42,0.06)];
+  @apply flex h-11 min-w-0 items-center gap-2 rounded-[12px] border bg-prescript-surface/80 py-1.5 pl-1.5 pr-3 shadow-[0_5px_14px_rgba(20,37,58,0.06)];
 }
 
 .context-chip-icon {
@@ -1239,7 +1287,7 @@ textarea:focus {
 }
 
 .pending-closure-header > strong {
-  @apply grid size-10 place-items-center rounded-full bg-prescript-warning text-lg font-black text-white shadow-[0_7px_16px_color-mix(in_srgb,var(--warning)_20%,transparent)];
+  @apply grid size-10 place-items-center rounded-full bg-prescript-warning text-lg font-black text-prescript-surface shadow-[0_7px_16px_color-mix(in_srgb,var(--warning)_20%,transparent)];
 }
 
 .pending-closure-list {
@@ -1271,7 +1319,7 @@ textarea:focus {
 }
 
 .appointment-form-intro-icon {
-  @apply grid size-10 shrink-0 place-items-center rounded-[9px] bg-prescript-surface text-prescript-primary shadow-[0_5px_14px_rgba(20,36,42,0.07)];
+  @apply grid size-10 shrink-0 place-items-center rounded-[9px] bg-prescript-surface text-prescript-primary shadow-[0_5px_14px_rgba(20,37,58,0.07)];
 }
 
 .appointment-form-intro.is-rescheduling .appointment-form-intro-icon {
@@ -1291,7 +1339,7 @@ textarea:focus {
 }
 
 .appointment-form-section {
-  @apply m-0 min-w-0 rounded-[11px] border border-prescript-line bg-prescript-surface p-4 shadow-[0_8px_22px_rgba(20,36,42,0.035)];
+  @apply m-0 min-w-0 rounded-[11px] border border-prescript-line bg-prescript-surface p-4 shadow-[0_8px_22px_rgba(20,37,58,0.035)];
 }
 
 .appointment-form-section > legend {
@@ -1690,7 +1738,7 @@ dd {
 .chart-placeholder {
   @apply h-[260px] rounded-prescript border border-prescript-line;
   background:
-    linear-gradient(180deg, transparent 0, transparent 48px, rgba(20, 36, 42, 0.09) 49px),
+    linear-gradient(180deg, transparent 0, transparent 48px, rgba(20, 37, 58, 0.09) 49px),
     linear-gradient(90deg, color-mix(in srgb, var(--primary) 20%, transparent) 12%, color-mix(in srgb, var(--accent) 22%, transparent) 42%, color-mix(in srgb, var(--copper) 20%, transparent) 76%),
     var(--paper);
   background-size: 100% 50px, 100% 100%, auto;
@@ -1710,7 +1758,7 @@ dd {
 }
 
 .modal-backdrop {
-  @apply absolute inset-0 z-0 border-0 bg-slate-900/45;
+  @apply absolute inset-0 z-0 border-0 bg-prescript-ink/45;
 }
 
 .form-modal {
@@ -1889,7 +1937,7 @@ dd {
 }
 
 .vitals-form-intro-icon {
-  @apply grid size-10 flex-none place-items-center rounded-prescript bg-prescript-primary text-white shadow-[0_6px_14px_color-mix(in_srgb,var(--primary)_18%,transparent)];
+  @apply grid size-10 flex-none place-items-center rounded-prescript bg-prescript-primary text-prescript-surface shadow-[0_6px_14px_color-mix(in_srgb,var(--primary)_18%,transparent)];
 }
 
 .vitals-form-intro > div {
@@ -1910,7 +1958,7 @@ dd {
 }
 
 .vital-card {
-  @apply m-0 min-w-0 rounded-[10px] border border-prescript-line bg-prescript-surface/95 p-4 shadow-[0_8px_22px_rgba(20,36,42,0.055)];
+  @apply m-0 min-w-0 rounded-[10px] border border-prescript-line bg-prescript-surface/95 p-4 shadow-[0_8px_22px_rgba(20,37,58,0.055)];
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
@@ -2048,12 +2096,12 @@ dd {
 }
 
 .preclinic-wizard-step.active {
-  @apply bg-prescript-surface text-prescript-primary-dark shadow-[0_4px_14px_rgba(20,36,42,0.07)];
+  @apply bg-prescript-surface text-prescript-primary-dark shadow-[0_4px_14px_rgba(20,37,58,0.07)];
 }
 
 .preclinic-wizard-step.active > span:first-child,
 .preclinic-wizard-step.completed > span:first-child {
-  @apply border-prescript-primary bg-prescript-primary text-white;
+  @apply border-prescript-primary bg-prescript-primary text-prescript-surface;
 }
 
 .preclinic-wizard-step.completed {
@@ -2091,7 +2139,7 @@ dd {
 }
 
 .medical-profile-field {
-  @apply content-start rounded-[10px] border border-prescript-line bg-prescript-surface/95 p-4 shadow-[0_8px_22px_rgba(20,36,42,0.055)];
+  @apply content-start rounded-[10px] border border-prescript-line bg-prescript-surface/95 p-4 shadow-[0_8px_22px_rgba(20,37,58,0.055)];
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
@@ -2133,7 +2181,7 @@ dd {
 }
 
 .preclinic-review-card {
-  @apply overflow-hidden rounded-[10px] border border-prescript-line bg-prescript-surface/95 shadow-[0_8px_22px_rgba(20,36,42,0.055)];
+  @apply overflow-hidden rounded-[10px] border border-prescript-line bg-prescript-surface/95 shadow-[0_8px_22px_rgba(20,37,58,0.055)];
 }
 
 .preclinic-review-card > header {
@@ -2333,7 +2381,7 @@ dd {
 }
 
 .user-control-panel {
-  @apply overflow-hidden rounded-prescript border border-prescript-line bg-prescript-surface shadow-[0_12px_30px_rgba(20,36,42,0.06)];
+  @apply overflow-hidden rounded-prescript border border-prescript-line bg-prescript-surface shadow-[0_12px_30px_rgba(20,37,58,0.06)];
 }
 
 .user-control-header {
@@ -2361,7 +2409,7 @@ dd {
 }
 
 .filter-count {
-  @apply grid size-5 place-items-center rounded-full bg-prescript-primary text-xs font-black text-white;
+  @apply grid size-5 place-items-center rounded-full bg-prescript-primary text-xs font-black text-prescript-surface;
 }
 
 .user-filters {
@@ -2589,6 +2637,27 @@ dd {
     @apply min-h-24 p-4;
   }
 
+  .login-identity-brand {
+    @apply grid-flow-col items-center gap-3 text-left;
+  }
+
+  .login-identity-mark {
+    @apply size-11;
+  }
+
+  .login-identity-brand strong {
+    @apply text-[22px];
+  }
+
+  .login-identity-brand span {
+    @apply hidden;
+  }
+
+  /* La franja de arriba ya muestra el monograma: no se repite sobre el formulario. */
+  .auth-login-stage:has(.login-identity.is-brand) .login-brand-title {
+    @apply hidden;
+  }
+
   .login-identity::after {
     @apply h-[70%];
     inset: auto -20% -44% 18%;
@@ -2616,7 +2685,7 @@ dd {
   }
 
   .sidebar-backdrop.visible {
-    @apply fixed inset-0 z-[15] block border-0 bg-slate-900/35;
+    @apply fixed inset-0 z-[15] block border-0 bg-prescript-ink/35;
   }
 
   .topbar {
@@ -3037,7 +3106,7 @@ dd {
   }
 
   .brand-mark {
-    @apply size-[42px] text-[21px];
+    @apply size-[42px];
   }
 
   .auth-heading {
@@ -3434,7 +3503,7 @@ dd {
 }
 
 .history-card {
-  @apply grid gap-3 rounded-prescript border border-prescript-line bg-prescript-surface p-5 shadow-[0_12px_30px_rgba(20,36,42,0.06)];
+  @apply grid gap-3 rounded-prescript border border-prescript-line bg-prescript-surface p-5 shadow-[0_12px_30px_rgba(20,37,58,0.06)];
 }
 
 .link-history {
@@ -3526,7 +3595,9 @@ dd {
 }
 
 .form-notice {
-  @apply m-0 flex items-start gap-2.5 rounded-prescript border border-prescript-warning/20 bg-prescript-warning/5 px-4 py-3 text-prescript-warning;
+  @apply m-0 flex items-start gap-2.5 rounded-prescript border border-prescript-warning/25 px-4 py-3 text-prescript-warning;
+  /* Tinte sólido: un ámbar transparente sobre el fondo frío se veía gris. */
+  background: color-mix(in srgb, var(--warning) 8%, var(--surface));
   border-left: 3px solid var(--warning);
 }
 
@@ -3545,11 +3616,11 @@ dd {
 
 /* Chip de usuario: mismo lenguaje visual que los chips de Especialidad y Centro asistencial. */
 .profile-trigger.user-chip {
-  @apply h-11 min-h-0 cursor-pointer justify-start gap-2 rounded-[12px] border border-prescript-primary-dark/25 bg-white/80 py-1.5 pl-1.5 pr-3 text-prescript-primary-dark shadow-[0_5px_14px_rgba(20,36,42,0.06)];
+  @apply h-11 min-h-0 cursor-pointer justify-start gap-2 rounded-[12px] border border-prescript-primary-dark/25 bg-prescript-surface/80 py-1.5 pl-1.5 pr-3 text-prescript-primary-dark shadow-[0_5px_14px_rgba(20,37,58,0.06)];
 }
 
 .profile-trigger.user-chip:hover {
-  @apply border-prescript-primary-dark/45 bg-white;
+  @apply border-prescript-primary-dark/45 bg-prescript-surface;
 }
 
 .user-chip .context-chip-icon {
@@ -3676,6 +3747,10 @@ dd {
 
 .theme-logo-bar span {
   @apply text-[13px];
+}
+
+.theme-logo-default {
+  @apply flex items-center gap-2.5;
 }
 
 .theme-logo-actions {
@@ -4054,7 +4129,7 @@ dd {
 }
 
 .view-toggle button.active {
-  @apply bg-prescript-surface text-prescript-primary-dark shadow-[0_1px_3px_rgba(20,36,42,0.12)];
+  @apply bg-prescript-surface text-prescript-primary-dark shadow-[0_1px_3px_rgba(20,37,58,0.12)];
 }
 
 .entity-grid {

@@ -2,7 +2,7 @@ import { ArrowLeft, Gift, ShoppingCart, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 
-import { QuantityStepper } from "../components/LoyaltyParts";
+import { ProductImage, QuantityStepper } from "../components/LoyaltyParts";
 import { BLOCKED_MESSAGES, cartPayload, describeAttributes, formatPoints, newIdempotencyKey, toNumber } from "../loyaltyUtils";
 import { createRequest, listDoctors, validateCart } from "../services/loyaltyService";
 import { SearchSelect } from "../../../shared/components/SearchSelect";
@@ -25,6 +25,7 @@ export function LoyaltyCart() {
   const [isSending, setIsSending] = useState(false);
   const attempt = useRef({ id: "", key: "" });
 
+  const { syncImages } = cart;
   const items = useMemo(() => cartPayload(cart.items), [cart.items]);
   const itemsKey = JSON.stringify(items);
   const doctorOptions = doctors.data || [];
@@ -35,14 +36,18 @@ export function LoyaltyCart() {
     let isActive = true;
     const timer = setTimeout(() => {
       validateCart(items)
-        .then((data) => isActive && setCheck({ data, error: null, key: itemsKey }))
+        .then((data) => {
+          if (!isActive) return;
+          setCheck({ data, error: null, key: itemsKey });
+          syncImages(data?.items);
+        })
         .catch((error) => isActive && setCheck({ data: null, error, key: itemsKey }));
     }, VALIDATE_DELAY_MS);
     return () => {
       isActive = false;
       clearTimeout(timer);
     };
-  }, [items, itemsKey]);
+  }, [items, itemsKey, syncImages]);
 
   if (!cart.items.length) {
     return (
@@ -106,7 +111,7 @@ export function LoyaltyCart() {
         {cart.items.map((item, index) => (
           <article className="loyalty-cart-line" key={item.key}>
             <span className="loyalty-cart-thumb">
-              {item.image_url ? <img alt="" src={item.image_url} /> : <Gift size={22} aria-hidden="true" />}
+              <ProductImage src={result?.items?.[index]?.image_url || item.image_url} />
             </span>
             <div className="loyalty-cart-copy">
               <strong>{item.name}</strong>

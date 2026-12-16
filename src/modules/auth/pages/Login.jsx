@@ -3,6 +3,7 @@ import { LoaderCircle, LogIn, Mail } from "lucide-react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import { PasswordInput } from "../components/PasswordInput";
+import { BrandMark } from "../../../shared/components/BrandMark";
 import { useAuth } from "../../../shared/context/useAuth";
 import { useTheme } from "../../../shared/context/useTheme";
 import { useToast } from "../../../shared/context/useToast";
@@ -58,14 +59,23 @@ export function Login() {
         <span>TRIAGE</span>
       </div>
       <div className="auth-login-stage">
-        <section className="login-identity" aria-hidden="true">
-          {logo ? <img className="login-logo" src={logo} alt="" /> : null}
+        {/* Logo de la organizacion si lo subio; si no, el monograma de Prescript. */}
+        <section className={logo ? "login-identity" : "login-identity is-brand"} aria-hidden="true">
+          {logo ? (
+            <img className="login-logo" src={logo} alt="" />
+          ) : (
+            <div className="login-identity-brand">
+              <BrandMark className="login-identity-mark" size={88} />
+              <strong>Prescript</strong>
+              <span>Bitacora clinica</span>
+            </div>
+          )}
         </section>
 
         <section className="auth-panel login-auth-panel" aria-label="Inicio de sesion">
           <div className="login-auth-content">
             <div className="login-brand-title">
-              <div className="brand-mark">Rx</div>
+              <BrandMark className="brand-mark" size={36} />
               <span>Prescript</span>
             </div>
 

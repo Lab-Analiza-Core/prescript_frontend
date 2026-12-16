@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { formatDate } from "../loyaltyUtils";
 import { confirmReceipt, getSummary } from "../services/loyaltyService";
-import { LoyaltyDialog } from "./LoyaltyParts";
+import { LoyaltyDialog, ProductList } from "./LoyaltyParts";
 import { ReceiptForm } from "./ReceiptForm";
 import { useAuth } from "../../../shared/context/useAuth";
 import { useToast } from "../../../shared/context/useToast";
@@ -62,6 +62,7 @@ export function PendingConfirmationModal() {
   return (
     <LoyaltyDialog eyebrow="Confirmación pendiente" icon={PackageCheck} onClose={() => hide(true)} title={`Solicitud ${pending.number}`}>
       <p>Fidelización la marcó como entregada el {formatDate(pending.delivered_at, getCountryLocale(user?.country))}.</p>
+      <ProductList products={pending.products} />
       <ReceiptForm
         extraAction={
           <button className="secondary-action compact" onClick={() => hide(true)} type="button">

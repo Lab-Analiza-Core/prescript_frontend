@@ -1,9 +1,102 @@
-import { Check, Minus, Plus, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Gift, Minus, Plus, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { formatPoints, getStatus, rewardPrice, toNumber } from "../loyaltyUtils";
 
 // Piezas pequeñas que comparten todas las pantallas del canje.
+
+// Imagen de un premio tal como la guarda Interactive Core (base64 o enlace). Sin imagen, o si no carga, el regalo.
+export function ProductImage({ alt = "", iconSize = 22, lazy = false, src }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+  if (!src || failedSrc === src) return <Gift size={iconSize} aria-hidden="true" />;
+  return <img alt={alt} loading={lazy ? "lazy" : undefined} onError={() => setFailedSrc(src)} src={src} />;
+}
+
+// Slide con las imágenes de un premio (hasta 3): flechas, puntos y deslizar con el dedo. Con una sola, solo la imagen.
+// Controlado (`index` + `onIndexChange`, para sincronizar con miniaturas) o por su cuenta. Los clics no abren la tarjeta.
+export function ProductSlider({ alt = "", iconSize = 22, images = [], index, lazy = false, onIndexChange }) {
+  const slides = images.filter(Boolean);
+  const [ownIndex, setOwnIndex] = useState(0);
+  const touchStart = useRef(null);
+  const many = slides.length > 1;
+  const current = Math.min(index ?? ownIndex, Math.max(0, slides.length - 1));
+
+  const show = (next) => {
+    const wrapped = (next + slides.length) % slides.length;
+    if (onIndexChange) onIndexChange(wrapped);
+    else setOwnIndex(wrapped);
+  };
+  const handle = (next) => (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    show(next);
+  };
+
+  return (
+    <span
+      className="loyalty-slider"
+      onTouchEnd={(event) => {
+        if (!many || touchStart.current === null) return;
+        const delta = event.changedTouches[0].clientX - touchStart.current;
+        touchStart.current = null;
+        if (Math.abs(delta) > 40) {
+          event.preventDefault();
+          show(current + (delta < 0 ? 1 : -1));
+        }
+      }}
+      onTouchStart={(event) => {
+        touchStart.current = event.touches[0].clientX;
+      }}
+    >
+      <ProductImage
+        alt={many ? `${alt} (${current + 1} de ${slides.length})` : alt}
+        iconSize={iconSize}
+        lazy={lazy}
+        src={slides[current]}
+      />
+      {many ? (
+        <>
+          <button aria-label="Imagen anterior" className="loyalty-slide-btn is-prev" onClick={handle(current - 1)} type="button">
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+          <button aria-label="Imagen siguiente" className="loyalty-slide-btn is-next" onClick={handle(current + 1)} type="button">
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+          <span className="loyalty-slide-dots">
+            {slides.map((_, position) => (
+              <button
+                aria-label={`Ver imagen ${position + 1}`}
+                aria-pressed={position === current}
+                className={position === current ? "active" : ""}
+                key={position}
+                onClick={handle(position)}
+                type="button"
+              />
+            ))}
+          </span>
+        </>
+      ) : null}
+    </span>
+  );
+}
+
+// Premios de una entrega (confirmaciones): miniatura y nombre, como en el índice de una revista.
+export function ProductList({ products }) {
+  if (!products?.length) return null;
+  return (
+    <ul className="loyalty-products" aria-label="Premios">
+      {products.map((product, index) => (
+        <li key={`${product.name}-${index}`}>
+          <span className="loyalty-cart-thumb">
+            <ProductImage iconSize={18} src={product.image_url} />
+          </span>
+          <span>{product.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function StatusBadge({ status }) {
   const { label, tone } = getStatus(status);

@@ -67,13 +67,63 @@ function applyFont(fontKey) {
 export function applyTheme(theme) {
   if (!theme) return;
   const root = document.documentElement;
+  // Tema de fabrica (nadie lo personalizo): mandan los colores de index.css. Asi un tema guardado en
+  // el navegador con colores de fabrica viejos no tapa la paleta nueva en el login ni tras desplegar.
+  const colors = theme.source === "system" ? {} : theme.colors || {};
   Object.entries(TOKEN_VARIABLES).forEach(([token, variables]) => {
     variables.forEach((variable) => {
-      if (theme.colors?.[token]) root.style.setProperty(variable, theme.colors[token]);
+      if (colors[token]) root.style.setProperty(variable, colors[token]);
       else root.style.removeProperty(variable);
     });
   });
+  const logoAccent = brandMarkAccent(colors);
+  if (logoAccent) root.style.setProperty("--brand-accent", logoAccent);
+  else root.style.removeProperty("--brand-accent");
   applyFont(theme.font);
+  applyFavicon(colors);
+}
+
+const MIN_GRAPHIC_CONTRAST = 3;
+
+// Trazo cruzado del monograma: el color "Detalle del logo" del tema, aclarado u oscurecido solo
+// lo necesario para verse sobre el color principal (si se heredo y no contrasta con un principal
+// nuevo). Sin colores del tema devuelve null y queda el de index.css.
+export function brandMarkAccent(colors) {
+  const accent = colors?.brand_mark_accent;
+  const primary = colors?.primary;
+  if (!isHexColor(accent) || !isHexColor(primary)) return null;
+  const color = normalizeHex(accent);
+  const background = normalizeHex(primary);
+  return contrastRatio(color, background) >= MIN_GRAPHIC_CONTRAST
+    ? color
+    : fixContrast(color, [background], MIN_GRAPHIC_CONTRAST);
+}
+
+const DEFAULT_FAVICON = "/favicon.svg";
+const DEFAULT_BAR_COLOR = "#0d4f7c"; // el de index.html
+
+// El favicon es el monograma ℞ (public/favicon.svg) pintado con el color de marca y la superficie
+// del tema vigente, para que cada organizacion lo vea con sus colores. Sin colores: el de fabrica.
+function applyFavicon(colors) {
+  const icon = document.querySelector('link[rel="icon"]');
+  if (!icon) return;
+  const primary = colors?.primary;
+  const surface = colors?.surface;
+  const barColor = document.querySelector('meta[name="theme-color"]');
+  if (!isHexColor(primary) || !isHexColor(surface)) {
+    if (icon.getAttribute("href") !== DEFAULT_FAVICON) icon.setAttribute("href", DEFAULT_FAVICON);
+    barColor?.setAttribute("content", DEFAULT_BAR_COLOR);
+    return;
+  }
+  // Barra del navegador en el movil, con el mismo color de marca.
+  barColor?.setAttribute("content", normalizeHex(primary));
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">' +
+    `<rect width="64" height="64" rx="12" fill="${normalizeHex(primary)}"/>` +
+    `<path d="M22 50V14h11a10 10 0 0 1 0 20H22M30 34l16 18" fill="none" stroke="${normalizeHex(surface)}" ` +
+    'stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  if (icon.getAttribute("href") !== href) icon.setAttribute("href", href);
 }
 
 export function readCachedTheme() {

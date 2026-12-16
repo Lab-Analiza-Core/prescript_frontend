@@ -11,6 +11,7 @@ import { useToast } from "../../../shared/context/useToast";
 import { PasswordInput } from "../components/PasswordInput";
 import { useCurrentTerms } from "../hooks/useCurrentTerms";
 import { TermsAcceptance } from "../components/TermsAcceptance";
+import { BrandMark } from "../../../shared/components/BrandMark";
 
 const ROLE_LABELS = {
   DOCTOR: "Doctor",
@@ -186,7 +187,7 @@ export function ExternalRegistration() {
     return (
       <main className="auth-screen">
         <section className="auth-panel auth-panel-wide" aria-label="Solicitud enviada">
-          <div className="brand-mark">P</div>
+          <BrandMark className="brand-mark" size={54} />
           <div className="pending-state">
             <CheckCircle2 size={34} aria-hidden="true" />
             <h1>Solicitud enviada</h1>
@@ -206,7 +207,7 @@ export function ExternalRegistration() {
   return (
     <main className="auth-screen">
       <section className="auth-panel auth-panel-wide" aria-label="Registro con codigo de invitacion">
-        <div className="brand-mark">P</div>
+        <BrandMark className="brand-mark" size={54} />
         <div className="auth-heading">
           <p>Prescript</p>
           <h1>Registro con invitacion</h1>

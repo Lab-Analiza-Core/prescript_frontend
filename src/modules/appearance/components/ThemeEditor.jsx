@@ -14,10 +14,11 @@ import { useTheme } from "../../../shared/context/useTheme";
 import { useToast } from "../../../shared/context/useToast";
 import { getApiErrorMessage, getApiFieldErrors } from "../../../shared/utils/apiErrors";
 import { recommendPalettes } from "../../../shared/utils/palette";
-import { applyTheme, contrastRatio, FONT_FAMILIES, fixContrast, isHexColor, normalizeHex } from "../../../shared/utils/theme";
+import { applyTheme, brandMarkAccent, contrastRatio, FONT_FAMILIES, fixContrast, isHexColor, normalizeHex } from "../../../shared/utils/theme";
 import { ConfirmDialog } from "../../users/components/ConfirmDialog";
 import { LOGO_TYPES, TOKEN_GROUPS } from "../themeGroups";
 import { ThemePreview } from "./ThemePreview";
+import { BrandMark } from "../../../shared/components/BrandMark";
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString() : "");
 
@@ -69,12 +70,18 @@ function ThemeEditorForm({ onSaved, options, organization, theme }) {
   const hasInvalidHex = Object.values(colors).some((value) => !isHexColor(value));
   const previewFont = font === theme.own.font ? theme.font : font;
 
+  // Cada par trae su minimo (texto 4.5:1, el trazo del logo 3:1). Los pares "only_when_chosen"
+  // solo cuentan si este ambito elige ese color; si lo hereda, la app lo ajusta sola al mostrarlo.
   const ratios = {};
-  options.contrast_pairs.forEach(({ text, background }) => {
+  const minimums = {};
+  options.contrast_pairs.forEach(({ text, background, min, only_when_chosen: onlyWhenChosen }) => {
+    if (onlyWhenChosen && normalizeHex(validColors[text]) === normalizeHex(theme.inherited[text])) return;
     const ratio = contrastRatio(validColors[text], validColors[background]);
     ratios[text] = Math.min(ratios[text] ?? Infinity, ratio);
+    minimums[text] = Math.max(minimums[text] ?? 0, min ?? options.min_contrast);
   });
-  const failing = Object.keys(ratios).filter((token) => ratios[token] < options.min_contrast);
+  const minFor = (token) => minimums[token] ?? options.min_contrast;
+  const failing = Object.keys(ratios).filter((token) => ratios[token] < minFor(token));
 
   const isDirty =
     font !== theme.own.font ||
@@ -108,7 +115,7 @@ function ThemeEditorForm({ onSaved, options, organization, theme }) {
     const next = { ...validColors };
     tokens.forEach((token) => {
       const backgrounds = options.contrast_pairs.filter((pair) => pair.text === token).map((pair) => next[pair.background]);
-      next[token] = fixContrast(next[token], backgrounds, options.min_contrast);
+      next[token] = fixContrast(next[token], backgrounds, minFor(token));
     });
     setColors((current) => ({ ...current, ...Object.fromEntries(tokens.map((token) => [token, next[token]])) }));
     setFieldErrors({});
@@ -246,7 +253,13 @@ function ThemeEditorForm({ onSaved, options, organization, theme }) {
                 src={theme.logo}
               />
             ) : (
-              <span style={{ color: validColors.sidebar_text }}>Sin logo: se muestra el nombre de Prescript.</span>
+              <span className="theme-logo-default" style={{ color: validColors.sidebar_text }}>
+                <BrandMark
+                  size={32}
+                  style={{ "--primary": validColors.primary, "--surface": validColors.surface, "--brand-accent": brandMarkAccent(validColors) }}
+                />
+                Sin logo: se muestra el monograma de Prescript.
+              </span>
             )}
           </div>
           <small className="theme-hint">
@@ -322,7 +335,7 @@ function ThemeEditorForm({ onSaved, options, organization, theme }) {
               />
             </div>
           </div>
-          {!isHexColor(brandColor) ? <small className="field-error">Use un color como #0F6B64.</small> : null}
+          {!isHexColor(brandColor) ? <small className="field-error">Use un color como #0D4F7C.</small> : null}
           {palettes.length ? (
             <div className="theme-palettes">
               {palettes.map((palette) => (
@@ -347,7 +360,7 @@ function ThemeEditorForm({ onSaved, options, organization, theme }) {
           <small className="theme-hint">Para cambiar un color en particular. Si ya eligio una combinacion arriba, no necesita tocar esto.</small>
           {TOKEN_GROUPS.map((group) => {
             const groupTokens = options.tokens.filter((token) => token.group === group.key);
-            const badCount = groupTokens.filter((token) => ratios[token.key] !== undefined && ratios[token.key] < options.min_contrast).length;
+            const badCount = groupTokens.filter((token) => ratios[token.key] !== undefined && ratios[token.key] < minFor(token.key)).length;
             return (
               <details className="theme-group" key={group.key} open={badCount > 0 || undefined}>
                 <summary>
@@ -363,7 +376,7 @@ function ThemeEditorForm({ onSaved, options, organization, theme }) {
                       className="link-action"
                       onClick={(event) => {
                         event.preventDefault();
-                        fixTokens(groupTokens.filter((token) => ratios[token.key] < options.min_contrast).map((token) => token.key));
+                        fixTokens(groupTokens.filter((token) => ratios[token.key] < minFor(token.key)).map((token) => token.key));
                       }}
                       type="button"
                     >
@@ -375,7 +388,7 @@ function ThemeEditorForm({ onSaved, options, organization, theme }) {
                   {groupTokens.map((token) => {
                     const isValid = isHexColor(colors[token.key]);
                     const ratio = ratios[token.key];
-                    const isOk = ratio >= options.min_contrast;
+                    const isOk = ratio >= minFor(token.key);
                     const isInherited = normalizeHex(colors[token.key]) === normalizeHex(theme.inherited[token.key]);
                     return (
                       <div className="theme-token" key={token.key}>
@@ -409,7 +422,7 @@ function ThemeEditorForm({ onSaved, options, organization, theme }) {
                             value={colors[token.key]}
                           />
                           {ratio !== undefined && isValid ? (
-                            <em className={isOk ? "theme-ratio ok" : "theme-ratio bad"} title={`Contraste ${ratio.toFixed(1)}:1 (minimo ${options.min_contrast}:1)`}>
+                            <em className={isOk ? "theme-ratio ok" : "theme-ratio bad"} title={`Contraste ${ratio.toFixed(1)}:1 (minimo ${minFor(token.key)}:1)`}>
                               {isOk ? "✓ Se lee bien" : "✕ Dificil de leer"}
                             </em>
                           ) : null}
@@ -419,7 +432,7 @@ function ThemeEditorForm({ onSaved, options, organization, theme }) {
                             </button>
                           ) : null}
                         </div>
-                        {!isValid ? <small className="field-error">Use un color como #0F6B64.</small> : null}
+                        {!isValid ? <small className="field-error">Use un color como #0D4F7C.</small> : null}
                         {fieldErrors[token.key] ? <small className="field-error">{fieldErrors[token.key]}</small> : null}
                       </div>
                     );

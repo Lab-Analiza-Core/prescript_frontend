@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Stethoscope } from "lucide-react";
+import { BrandMark } from "../../../shared/components/BrandMark";
 
 const TABS = [
   ["agenda", "Agenda"],
@@ -59,7 +59,7 @@ export function ThemePreview({ colors, fontFamily, logo, ratio }) {
             <img alt="" src={logo} />
           ) : (
             <strong>
-              <Stethoscope size={14} aria-hidden="true" /> Prescript
+              <BrandMark size={14} style={{ "--primary": colors.primary, "--surface": colors.surface }} /> Prescript
             </strong>
           )}
           <span>Agenda</span>

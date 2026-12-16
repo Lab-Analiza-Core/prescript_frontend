@@ -1,6 +1,7 @@
 import { Building2, KeyRound } from "lucide-react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 
+import { BrandMark } from "../../../shared/components/BrandMark";
 import { useAuth } from "../../../shared/context/useAuth";
 
 export function RegisterChoice() {
@@ -14,7 +15,7 @@ export function RegisterChoice() {
   return (
     <main className="auth-screen">
       <section className="auth-panel auth-panel-wide" aria-label="Crear cuenta en Prescript">
-        <div className="brand-mark">P</div>
+        <BrandMark className="brand-mark" size={54} />
         <div className="auth-heading">
           <p>Prescript</p>
           <h1>Crear cuenta</h1>

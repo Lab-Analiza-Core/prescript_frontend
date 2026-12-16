@@ -1,8 +1,7 @@
-import { Gift } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { rewardPrice, toNumber } from "../loyaltyUtils";
-import { PointsPrice, PointsProgress } from "./LoyaltyParts";
+import { PointsPrice, PointsProgress, ProductSlider } from "./LoyaltyParts";
 
 // Tarjeta de premio para el catálogo y los carruseles. `projected` dice cuánto le falta (barra de avance).
 // En el catálogo-revista: `isCover` lo muestra como portada (doble espacio) y `page` como número de página.
@@ -14,7 +13,7 @@ export function RewardCard({ isCover = false, locale, page, projected, reward })
     <Link className={classes} to={`/app/canje/premio/${reward.id}`}>
       {isCover ? <span className="loyalty-cover-flag">En portada</span> : null}
       <span className="loyalty-reward-media">
-        {reward.image_url ? <img alt="" loading="lazy" src={reward.image_url} /> : <Gift size={30} aria-hidden="true" />}
+        <ProductSlider alt={reward.name} iconSize={30} images={[reward.image_url, ...(reward.more_images || [])]} lazy />
         {reward.is_new ? <em className="loyalty-tag">Nuevo</em> : null}
         {isSoldOut ? <em className="loyalty-tag is-muted">Agotado</em> : null}
         <span className="loyalty-reward-cta" aria-hidden="true">Ver premio</span>

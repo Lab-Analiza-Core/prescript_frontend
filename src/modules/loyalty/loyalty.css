@@ -593,6 +593,42 @@
   color: var(--muted);
 }
 
+.loyalty-items .loyalty-cart-thumb {
+  width: 48px;
+  height: 48px;
+}
+
+.loyalty-item-copy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Premios de una entrega (confirmaciones): miniatura + nombre, como un índice de revista. */
+.loyalty-products {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.loyalty-products li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.loyalty-products .loyalty-cart-thumb {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
 .loyalty-timeline {
   display: grid;
   gap: 12px;
@@ -2477,4 +2513,91 @@
     min-height: 0;
     aspect-ratio: 16 / 7;
   }
+}
+
+/* Slide de imágenes de un premio (tarjeta del catálogo y detalle): flechas, puntos y deslizar */
+.loyalty-slider {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.loyalty-gallery-main {
+  position: relative;
+}
+
+.loyalty-slide-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--primary-dark);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 160ms ease, background 160ms ease;
+}
+
+.loyalty-slide-btn.is-prev {
+  left: 8px;
+}
+
+.loyalty-slide-btn.is-next {
+  right: 8px;
+}
+
+.loyalty-slider:hover .loyalty-slide-btn,
+.loyalty-slide-btn:focus-visible,
+.loyalty-reward:focus-visible .loyalty-slide-btn {
+  opacity: 1;
+}
+
+.loyalty-slide-btn:hover {
+  background: var(--surface);
+}
+
+.loyalty-slide-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+
+.loyalty-slide-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+  cursor: pointer;
+  transition: width 160ms ease, background 160ms ease;
+}
+
+.loyalty-slide-dots button.active {
+  width: 20px;
+  background: var(--primary);
+}
+
+/* En pantallas táctiles no hay hover: las flechas se ven siempre */
+@media (hover: none) {
+  .loyalty-slide-btn {
+    opacity: 1;
+  }
+}
+
+/* "Ver premio" sube un poco para no tapar los puntos */
+.loyalty-reward-media .loyalty-reward-cta {
+  bottom: 26px;
 }

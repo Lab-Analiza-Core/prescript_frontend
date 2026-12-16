@@ -1,11 +1,13 @@
-import { ArrowLeft, Gift, ShoppingCart } from "lucide-react";
+import { ArrowLeft, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 
-import { AttributePicker, PointsPrice, PointsProgress, QuantityStepper } from "../components/LoyaltyParts";
+import { AttributePicker, PointsPrice, PointsProgress, ProductSlider, QuantityStepper } from "../components/LoyaltyParts";
 import { formatPoints, maxQuantity, pointsMissing, rewardPrice } from "../loyaltyUtils";
 import { getReward } from "../services/loyaltyService";
 import { useApiResource } from "../../../shared/hooks/useApiResource";
+
+const MAX_GALLERY_IMAGES = 3;
 
 export function RewardDetail() {
   const { rewardId } = useParams();
@@ -25,7 +27,8 @@ export function RewardDetail() {
   }
   if (!data) return <div className="empty-state">Cargando premio</div>;
 
-  const images = data.images?.length ? data.images : data.image_url ? [{ url: data.image_url }] : [];
+  // Hasta 3 imágenes por premio (las que permite el Catálogo de Interactive Core), la principal primero.
+  const images = data.images?.length ? data.images.slice(0, MAX_GALLERY_IMAGES) : data.image_url ? [{ url: data.image_url }] : [];
   const limit = maxQuantity(data);
   const safeQuantity = limit ? Math.min(quantity, limit) : quantity;
   const totalPoints = rewardPrice(data) * safeQuantity;
@@ -44,7 +47,13 @@ export function RewardDetail() {
       <article className="detail-panel loyalty-reward-detail">
         <div className="loyalty-gallery">
           <div className="loyalty-gallery-main">
-            {images.length ? <img alt={data.name} src={images[imageIndex]?.url} /> : <Gift size={48} aria-hidden="true" />}
+            <ProductSlider
+              alt={data.name}
+              iconSize={48}
+              images={images.map((image) => image.url)}
+              index={imageIndex}
+              onIndexChange={setImageIndex}
+            />
           </div>
           {images.length > 1 ? (
             <div className="loyalty-gallery-thumbs">
@@ -53,7 +62,7 @@ export function RewardDetail() {
                   aria-label={`Imagen ${index + 1}`}
                   aria-pressed={index === imageIndex}
                   className={index === imageIndex ? "active" : ""}
-                  key={image.url}
+                  key={index}
                   onClick={() => setImageIndex(index)}
                   type="button"
                 >

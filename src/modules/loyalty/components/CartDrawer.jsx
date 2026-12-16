@@ -3,8 +3,11 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 
-import { describeAttributes, formatPoints, toNumber } from "../loyaltyUtils";
-import { QuantityStepper } from "./LoyaltyParts";
+import { cartPayload, describeAttributes, formatPoints, toNumber } from "../loyaltyUtils";
+import { validateCart } from "../services/loyaltyService";
+import { ProductImage, QuantityStepper } from "./LoyaltyParts";
+
+const REFRESH_DELAY_MS = 400;
 
 // Carrito flotante: un botón fijo abajo a la derecha (con cantidad y total) que abre un panel lateral.
 // El total es una estimación con los precios guardados; el paso de confirmación lo valida con Interactive Core.
@@ -15,6 +18,23 @@ export function CartDrawer({ bump, cart, isOpen, locale, onClose, onOpen, projec
   const available = Math.max(0, toNumber(projected));
   const usedPercent = available ? Math.min(100, Math.round((total / available) * 100)) : 100;
   const overBudget = total > available;
+  const { syncImages } = cart;
+  const payloadKey = JSON.stringify(cartPayload(cart.items));
+
+  // Al abrir, trae de Interactive Core la imagen actual de cada premio (las líneas guardadas pueden ser viejas).
+  useEffect(() => {
+    if (!isOpen || payloadKey === "[]") return undefined;
+    let isActive = true;
+    const timer = setTimeout(() => {
+      validateCart(JSON.parse(payloadKey))
+        .then((data) => isActive && syncImages(data?.items))
+        .catch(() => {});
+    }, REFRESH_DELAY_MS);
+    return () => {
+      isActive = false;
+      clearTimeout(timer);
+    };
+  }, [isOpen, payloadKey, syncImages]);
 
   // Escape cierra; al abrir, el foco va al botón de cerrar y la página de fondo no se desplaza.
   useEffect(() => {
@@ -86,7 +106,7 @@ export function CartDrawer({ bump, cart, isOpen, locale, onClose, onOpen, projec
               {cart.items.map((item) => (
                 <li className="cart-drawer-item" key={item.key}>
                   <span className="loyalty-cart-thumb">
-                    {item.image_url ? <img alt="" src={item.image_url} /> : <Gift size={20} aria-hidden="true" />}
+                    <ProductImage iconSize={20} src={item.image_url} />
                   </span>
                   <div className="cart-drawer-copy">
                     <strong>{item.name}</strong>

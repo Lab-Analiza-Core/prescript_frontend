@@ -1,16 +1,20 @@
-import { CalendarDays, FileText, LoaderCircle, Search, UserRound } from "lucide-react";
+import { CalendarDays, FileText, Gift, LoaderCircle, Search, UserRound } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { searchClinicalRecords } from "../services/searchService";
+import { getSearchProfile, SEARCH_GROUPS } from "../../config/searchConfig";
+import { searchClinicalRecords, searchRewards } from "../services/searchService";
 import { getCountryLocale } from "../utils/countryUtils";
 import { toDateKey } from "../utils/calendarUtils";
 
-const RESULT_GROUPS = [
-  { key: "patients", label: "Pacientes", type: "patient", icon: UserRound },
-  { key: "appointments", label: "Citas", type: "appointment", icon: CalendarDays },
-  { key: "prescriptions", label: "Recetas", type: "prescription", icon: FileText },
-];
+const GROUP_TYPES = {
+  patients: { type: "patient", icon: UserRound },
+  appointments: { type: "appointment", icon: CalendarDays },
+  prescriptions: { type: "prescription", icon: FileText },
+  rewards: { type: "reward", icon: Gift },
+};
+const CLINICAL_GROUPS = new Set(["patients", "appointments", "prescriptions"]);
+const RESULTS_PER_GROUP = 5;
 
 function formatDateTime(value, locale) {
   if (!value) return "Sin fecha";
@@ -22,9 +26,21 @@ function formatDateTime(value, locale) {
   }).format(new Date(value));
 }
 
-function normalizeResults(payload, locale) {
-  return RESULT_GROUPS.flatMap((group) =>
-    (payload?.[group.key] || []).map((record) => {
+function normalizeResults(payload, locale, resultGroups) {
+  return resultGroups.flatMap((group) =>
+    (payload?.[group.key] || []).slice(0, RESULTS_PER_GROUP).map((record) => {
+      if (group.type === "reward") {
+        const points = Number(record.promo_points ?? record.points ?? 0);
+        return {
+          ...record,
+          key: `reward-${record.id}`,
+          type: group.type,
+          title: record.name,
+          subtitle: record.category?.name || "Premio del catálogo",
+          meta: `${new Intl.NumberFormat(locale).format(points)} pts`,
+          destination: `/app/canje/premio/${record.id}`,
+        };
+      }
       if (group.type === "patient") {
         return {
           ...record,
@@ -60,8 +76,12 @@ function normalizeResults(payload, locale) {
   );
 }
 
-export function GlobalSearch({ country, countryCode }) {
+export function GlobalSearch({ country, countryCode, role }) {
   const navigate = useNavigate();
+  const profile = getSearchProfile(role);
+  const groupKeys = profile?.groups || [];
+  const resultGroups = groupKeys.map((key) => ({ key, label: SEARCH_GROUPS[key].label, ...GROUP_TYPES[key] }));
+  const profileKey = groupKeys.join(",");
   const locale = getCountryLocale(country);
   const listboxId = useId();
   const rootRef = useRef(null);
@@ -92,10 +112,19 @@ export function GlobalSearch({ country, countryCode }) {
     const timer = window.setTimeout(() => {
       setIsLoading(true);
       setErrorMessage("");
-      searchClinicalRecords(normalizedQuery, { signal: controller.signal })
-        .then((payload) => {
+      const keys = profileKey.split(",");
+      const groups = keys.map((key) => ({ key, label: SEARCH_GROUPS[key].label, ...GROUP_TYPES[key] }));
+      // Solo se consulta lo que el perfil puede abrir; un fallo del canje no oculta los datos clinicos.
+      const clinical = keys.some((key) => CLINICAL_GROUPS.has(key))
+        ? searchClinicalRecords(normalizedQuery, { signal: controller.signal })
+        : Promise.resolve({});
+      const rewards = keys.includes("rewards")
+        ? searchRewards(normalizedQuery, { signal: controller.signal }).catch(() => [])
+        : Promise.resolve([]);
+      Promise.all([clinical, rewards])
+        .then(([payload, rewardRows]) => {
           if (!controller.signal.aborted) {
-            setResults(normalizeResults(payload, locale));
+            setResults(normalizeResults({ ...payload, rewards: rewardRows }, locale, groups));
             setActiveIndex(-1);
           }
         })
@@ -114,7 +143,7 @@ export function GlobalSearch({ country, countryCode }) {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [countryCode, locale, normalizedQuery]);
+  }, [countryCode, locale, normalizedQuery, profileKey]);
 
   const openResult = (result) => {
     setIsOpen(false);
@@ -169,7 +198,7 @@ export function GlobalSearch({ country, countryCode }) {
           }}
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder="Buscar paciente, cita o receta"
+          placeholder={profile?.placeholder}
           ref={inputRef}
           role="combobox"
           type="search"
@@ -184,8 +213,8 @@ export function GlobalSearch({ country, countryCode }) {
             <div className="search-guidance">
               <span className="search-guidance-icon"><Search size={18} aria-hidden="true" /></span>
               <div>
-                <strong>Encuentra un registro clínico</strong>
-                <span>Escribe nombre, DNI, teléfono, motivo o diagnóstico.</span>
+                <strong>{profile?.title}</strong>
+                <span>{profile?.hint}</span>
               </div>
             </div>
           ) : null}
@@ -196,7 +225,7 @@ export function GlobalSearch({ country, countryCode }) {
           ) : null}
 
           <div id={listboxId} role="listbox">
-            {RESULT_GROUPS.map((group) => {
+            {resultGroups.map((group) => {
               const groupResults = results.filter((result) => result.type === group.type);
               if (!groupResults.length) return null;
               const Icon = group.icon;

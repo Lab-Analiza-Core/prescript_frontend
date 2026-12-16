@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 
+import { ProductList } from "../components/LoyaltyParts";
 import { ReceiptForm } from "../components/ReceiptForm";
 import { formatDate } from "../loyaltyUtils";
 import { getPublicConfirmation, sendPublicConfirmation } from "../services/loyaltyService";
+import { BrandMark } from "../../../shared/components/BrandMark";
 import { useApiResource } from "../../../shared/hooks/useApiResource";
 import { getApiErrorMessage } from "../../../shared/utils/apiErrors";
 
@@ -38,9 +40,18 @@ export function PublicConfirmation() {
   else {
     body = (
       <>
-        <p className="loyalty-hint">
-          Solicitud {data.number}, entregada el {formatDate(data.delivered_at)}: {data.items.join(", ")}.
-        </p>
+        {data.products ? (
+          <>
+            <p className="loyalty-hint">
+              Solicitud {data.number}, entregada el {formatDate(data.delivered_at)}:
+            </p>
+            <ProductList products={data.products} />
+          </>
+        ) : (
+          <p className="loyalty-hint">
+            Solicitud {data.number}, entregada el {formatDate(data.delivered_at)}: {data.items.join(", ")}.
+          </p>
+        )}
         {state.error ? <p className="form-error">{state.error}</p> : null}
         <ReceiptForm isSubmitting={state.isSubmitting} onSubmit={submit} />
       </>
@@ -50,7 +61,7 @@ export function PublicConfirmation() {
   return (
     <main className="auth-screen">
       <section aria-label="Confirmar entrega" className="auth-panel auth-panel-wide">
-        <div className="brand-mark">P</div>
+        <BrandMark className="brand-mark" size={54} />
         <div className="auth-heading">
           <p>Prescript</p>
           <h1>Confirma tu entrega</h1>

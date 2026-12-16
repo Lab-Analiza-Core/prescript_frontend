@@ -1,5 +1,6 @@
 import { Building2, Globe2, LogOut, Menu, Stethoscope, UserRound } from "lucide-react";
 
+import { getSearchProfile } from "../../config/searchConfig";
 import { useAuth } from "../context/useAuth";
 import { ExternalBadge } from "./ExternalBadge";
 import { GlobalSearch } from "./GlobalSearch";
@@ -21,8 +22,6 @@ function summarizeContext(items, emptyLabel) {
 
 const ROLE_DISPLAY = { ORG_ADMIN: "Admin. de organizacion", PATIENT: "Paciente" };
 
-// Pacientes y administradores de organizacion no tienen datos clinicos que buscar.
-const HAS_CLINICAL_SEARCH = new Set(["doctor", "secretary", "nurse", "admin", "manager"]);
 
 export function Topbar({ onOpenProfile, onToggleSidebar }) {
   const { logout, selectCountry, user } = useAuth();
@@ -35,8 +34,9 @@ export function Topbar({ onOpenProfile, onToggleSidebar }) {
         <Menu size={20} aria-hidden="true" />
       </button>
 
-      {HAS_CLINICAL_SEARCH.has(user?.role) ? (
-        <GlobalSearch country={user?.country} countryCode={user?.countryCode} />
+      {/* Cada perfil busca solo lo suyo (config/searchConfig.js); pacientes y admin. de organizacion no tienen buscador. */}
+      {getSearchProfile(user?.role) ? (
+        <GlobalSearch country={user?.country} countryCode={user?.countryCode} role={user?.role} />
       ) : (
         <div className="topbar-spacer" />
       )}
