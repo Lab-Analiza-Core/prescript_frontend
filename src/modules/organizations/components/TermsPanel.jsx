@@ -5,6 +5,7 @@ import { activateTerms, listTermsVersions, publishTerms } from "../services/orga
 import { useApiResource } from "../../../shared/hooks/useApiResource";
 import { useToast } from "../../../shared/context/useToast";
 import { getApiErrorMessage } from "../../../shared/utils/apiErrors";
+import { toRows } from "../../../shared/utils/apiRows";
 
 const emptyForm = { version: "", title: "Terminos y condiciones", content: "" };
 
@@ -15,7 +16,7 @@ export function TermsPanel() {
   const [form, setForm] = useState(emptyForm);
   const [isCreating, setIsCreating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const versions = Array.isArray(data) ? data : data?.results || [];
+  const versions = toRows(data);
   const current = versions.find((version) => version.is_current);
   // Sin seleccion explicita (o si desaparece) se muestra la vigente.
   const selected = versions.find((version) => version.id === selectedId) || current || versions[0];

@@ -1,4 +1,5 @@
 import api from "../../api/axios";
+import { toRows } from "../utils/apiRows";
 
 export async function searchClinicalRecords(query, { signal } = {}) {
   const response = await api.get("/search", {
@@ -15,5 +16,5 @@ export async function searchRewards(query, { signal } = {}) {
     signal,
   });
   const data = response.data;
-  return Array.isArray(data) ? data : data?.results || [];
+  return toRows(data);
 }

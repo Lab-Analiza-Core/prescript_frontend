@@ -5,13 +5,12 @@ contener `pages`, `components`, `hooks`, `services` y utilidades propias.
 
 - `src/modules/*/services`: llamadas HTTP exclusivas del dominio.
 - `src/shared/services`: llamadas usadas por varios dominios.
-- `src/api`: cliente HTTP, sesion y compatibilidad de imports antiguos.
+- `src/api`: cliente HTTP y sesion.
 - `src/shared`: componentes, hooks, contextos y utilidades realmente comunes.
 - `src/config`: configuracion declarativa de acceso y navegacion.
 
-Los archivos de `src/api/endpoints` son fachadas de compatibilidad. El codigo
-nuevo debe importar el servicio desde su modulo o desde `src/shared/services`;
-no debe agregar logica nueva a esas fachadas.
+Cada llamada HTTP se importa desde el servicio de su modulo o desde
+`src/shared/services`; `src/api` solo tiene el cliente y la sesion.
 
 Esta separacion mantiene la carga diferida por pagina y evita archivos barril
 globales que obliguen a incluir dominios no utilizados en el bundle.

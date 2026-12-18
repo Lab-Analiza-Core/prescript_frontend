@@ -10,6 +10,7 @@ import { useAuth } from "../../../shared/context/useAuth";
 import { DeactivatePatientDialog } from "../components/DeactivatePatientDialog";
 import { PatientModal } from "../components/PatientModal";
 import { getCountryLocale } from "../../../shared/utils/countryUtils";
+import { toRows, toTotal } from "../../../shared/utils/apiRows";
 import { SearchSelect } from "../../../shared/components/SearchSelect";
 import { CardGrid, EntityCard } from "../../../shared/components/directory/EntityCard";
 import { ViewToggle } from "../../../shared/components/directory/ViewToggle";
@@ -26,8 +27,6 @@ const formatDate = (value, locale) => {
   }).format(new Date(value));
 };
 
-const toRows = (payload) => (Array.isArray(payload) ? payload : payload.results || []);
-const toTotal = (payload) => (Array.isArray(payload) ? payload.length : payload.count ?? toRows(payload).length);
 
 const emptyFilters = { search: "", doctor: "", sex: "", isActive: "", createdFrom: "", createdTo: "" };
 
@@ -118,7 +117,7 @@ export function PatientList() {
     listDoctors()
       .then((payload) => {
         if (isMounted) {
-          setDoctorOptions(Array.isArray(payload) ? payload : payload.results || []);
+          setDoctorOptions(toRows(payload));
         }
       })
       .catch(() => {

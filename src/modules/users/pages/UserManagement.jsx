@@ -9,6 +9,7 @@ import { useAuth } from "../../../shared/context/useAuth";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { UserModal } from "../components/UserModal";
 import { ROLE_OPTIONS, roleLabel } from "../userConstants";
+import { toRows, toTotal } from "../../../shared/utils/apiRows";
 import { SearchSelect } from "../../../shared/components/SearchSelect";
 import { CardGrid, EntityCard } from "../../../shared/components/directory/EntityCard";
 import { ViewToggle } from "../../../shared/components/directory/ViewToggle";
@@ -27,8 +28,6 @@ const getLoadErrorMessage = (error) => {
   return "No se pudo cargar el modulo de usuarios.";
 };
 
-const toRows = (payload) => (Array.isArray(payload) ? payload : payload.results || []);
-const toTotal = (payload) => (Array.isArray(payload) ? payload.length : payload.count ?? toRows(payload).length);
 
 const getInitials = (user) => {
   const source = user.full_name || user.email || user.username || "U";

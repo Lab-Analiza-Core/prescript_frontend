@@ -299,8 +299,13 @@ export function useAgenda(user, focusedDate) {
       const savedDate = getAppointmentDateKey(saved);
       const savedMonth = toMonthAnchor(savedDate);
       setSelectedDate(savedDate);
-      setVisibleMonth(savedMonth);
-      await loadAgenda(savedDate);
+      if (savedMonth === visibleMonth) {
+        await loadAgenda(savedDate);
+      } else {
+        // Al cambiar de mes, el efecto de visibleMonth ya carga la agenda: no se pide dos veces.
+        setIsLoading(true);
+        setVisibleMonth(savedMonth);
+      }
       setSelectedAppointment(null);
       setIsAppointmentModalOpen(false);
       setMessage(

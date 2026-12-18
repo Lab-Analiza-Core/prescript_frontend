@@ -7,6 +7,7 @@ import { listPatientPrescriptions } from "../../prescriptions/services/prescript
 import { PageHeader } from "../../../shared/components/PageHeader";
 import { useAuth } from "../../../shared/context/useAuth";
 import { getCountryLocale } from "../../../shared/utils/countryUtils";
+import { toRows } from "../../../shared/utils/apiRows";
 
 import "../../prescriptions/prescriptions.css";
 
@@ -121,7 +122,7 @@ export function PatientDetail() {
     listPatientPrescriptions(patientId)
       .then((payload) => {
         if (!isMounted) return;
-        setPrescriptions(Array.isArray(payload) ? payload : payload.results || []);
+        setPrescriptions(toRows(payload));
         setPrescriptionsError("");
       })
       .catch(() => isMounted && setPrescriptionsError("No se pudo cargar el historial de recetas."));

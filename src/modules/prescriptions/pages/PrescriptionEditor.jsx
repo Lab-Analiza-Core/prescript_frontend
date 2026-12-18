@@ -11,10 +11,10 @@ import { SearchSelect } from "../../../shared/components/SearchSelect";
 import { useToast } from "../../../shared/context/useToast";
 import { useApiResource } from "../../../shared/hooks/useApiResource";
 import { getApiErrorMessage } from "../../../shared/utils/apiErrors";
+import { toRows } from "../../../shared/utils/apiRows";
 
 import "../prescriptions.css";
 
-const toRows = (payload) => (Array.isArray(payload) ? payload : payload?.results || []);
 
 // Convierte una entrada del catalogo en un renglon de receta con sus valores habituales precargados.
 const buildItem = (entry) => ({

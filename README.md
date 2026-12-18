@@ -29,7 +29,7 @@ Aplicacion web de Prescript construida con React y Vite. Este frontend consume l
 
 ```text
 src/
-  api/              Cliente Axios, tokens y endpoints
+  api/              Cliente Axios y tokens
   config/           Configuracion de roles, rutas y navegacion
   modules/          Pantallas por dominio funcional
   routes/           Rutas privadas y rutas por rol

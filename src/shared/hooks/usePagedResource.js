@@ -1,9 +1,9 @@
 import { useState } from "react";
 
 import { PAGE_SIZE } from "../components/Pagination";
+import { toRows, toTotal } from "../utils/apiRows";
 import { useApiResource } from "./useApiResource";
 
-const toRows = (data) => (Array.isArray(data) ? data : data?.results || []);
 
 // Listado paginado en el servidor (10 por pagina). `fetcher(page)` pide la pagina; `key` identifica
 // los filtros: al cambiar vuelve a la pagina 1.
@@ -34,7 +34,7 @@ export function usePagedResource(fetcher, key = "") {
     pageSize: PAGE_SIZE,
     reload: resource.reload,
     setPage: (nextPage) => setState({ key, page: nextPage }),
-    total: Array.isArray(payload) ? rows.length : payload?.count ?? rows.length,
+    total: toTotal(payload),
   };
 }
 
